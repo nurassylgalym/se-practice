@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   DoorOpen,
   Clock,
@@ -8,11 +8,14 @@ import {
   Users,
   Lock,
   MapPin,
+  Sparkles,
 } from 'lucide-react';
 import type { Booking, Room, Verdict } from './types';
 import { ROOMS, INITIAL_BOOKINGS } from './sampleData';
 import { evaluateAvailability, fmt, MINUTES_PER_DAY_EXPORT } from './availability';
-import { canBook, parseNow, toMinutes } from './booking';
+import { availabilityReason, canBook, parseNow, toMinutes } from './booking';
+import { explainAvailability, failingMockAdapter, mockAdapter } from './explain';
+import type { ExplainResult } from './explain';
 
 function App() {
   const [bookings] = useState<Booking[]>(INITIAL_BOOKINGS);
@@ -49,6 +52,31 @@ function App() {
     ? evaluateAvailability(room, start, end, currentTime, bookings)
     : null;
   const verdict: Verdict = allowed === null ? 'idle' : allowed ? 'available' : 'unavailable';
+
+  // Explain availability: the checker decides, the adapter only explains.
+  const [simulateFailure, setSimulateFailure] = useState(false);
+  const [explained, setExplained] = useState<{ key: string; result: ExplainResult } | null>(null);
+  const reasonCode =
+    hasInput && room
+      ? availabilityReason({ start, end, now: currentTime, blocked: room.blocked, bookings: roomBookings })
+      : null;
+  const explainKey = `${roomId}|${startStr}|${endStr}|${currentTime}`;
+
+  // a request that changed since the explanation was made no longer has an explanation
+  useEffect(() => {
+    setExplained(null);
+  }, [explainKey]);
+
+  const onExplain = async () => {
+    if (!room || allowed === null || reasonCode === null) return;
+    const key = explainKey;
+    const result = await explainAvailability(
+      { roomLabel: room.name, start: startStr, end: endStr, isAvailable: allowed, reasonCode },
+      simulateFailure ? failingMockAdapter : mockAdapter,
+      2000,
+    );
+    setExplained((prev) => (prev === null || prev.key === key ? { key, result } : prev));
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -161,6 +189,43 @@ function App() {
                 </div>
               )}
             </div>
+
+            {/* Explain availability: generated text, shown apart from the status line */}
+            {verdict !== 'idle' && (
+              <div className="mt-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={onExplain}
+                    className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                  >
+                    <Sparkles className="h-4 w-4 text-emerald-600" />
+                    Explain availability
+                  </button>
+                  <label className="flex items-center gap-2 text-xs text-slate-500">
+                    <input
+                      type="checkbox"
+                      checked={simulateFailure}
+                      onChange={(e) => setSimulateFailure(e.target.checked)}
+                    />
+                    Simulate API failure
+                  </label>
+                </div>
+                {explained && explained.key === explainKey && explained.result.explanation && (
+                  <div
+                    data-testid="explanation"
+                    className="mt-3 rounded-xl border border-dashed border-slate-300 bg-white px-4 py-3 text-sm text-slate-700"
+                  >
+                    <p className="mb-1 text-xs font-medium uppercase tracking-wide text-slate-400">
+                      {explained.result.source === 'model'
+                        ? 'Generated explanation (mock), not a booking decision'
+                        : 'Generated fallback text (model unavailable), not a booking decision'}
+                    </p>
+                    <p>{explained.result.explanation}</p>
+                  </div>
+                )}
+              </div>
+            )}
           </section>
 
           {/* Room detail + existing bookings */}
