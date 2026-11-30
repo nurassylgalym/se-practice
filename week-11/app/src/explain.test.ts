@@ -29,19 +29,17 @@ async function run(start: number, end: number, o: { blocked?: boolean; now?: num
 const neverAnswers: ExplainAdapter = () => new Promise(() => {});
 
 describe('availabilityReason — the six codes, same rules as canBook', () => {
-  const cases: [string, number, number, { blocked?: boolean; now?: number }, ReasonCode][] = [
-    ['available', 660, 720, {}, 'available'],
-    ['invalid_time', 750, 720, {}, 'invalid_time'],
-    ['past_time', 480, 510, {}, 'past_time'],
-    ['too_long', 720, 841, {}, 'too_long'],
-    ['room_blocked', 660, 720, { blocked: true }, 'room_blocked'],
-    ['overlap', 630, 690, {}, 'overlap'],
-  ];
-  test.each(cases)('F1 code %s', (_n, s, e, o, code) => {
-    const req = { start: s, end: e, now: o.now ?? NOW, blocked: o.blocked ?? false, bookings: BOOKINGS };
+  const same = (s: number, e: number, o: { blocked?: boolean }, code: ReasonCode) => {
+    const req = { start: s, end: e, now: NOW, blocked: o.blocked ?? false, bookings: BOOKINGS };
     expect(availabilityReason(req)).toBe(code);
     expect(canBook(req)).toBe(code === 'available');
-  });
+  };
+  test('F1 code available', () => same(660, 720, {}, 'available'));
+  test('F1 code invalid_time', () => same(750, 720, {}, 'invalid_time'));
+  test('F1 code past_time', () => same(480, 510, {}, 'past_time'));
+  test('F1 code too_long', () => same(720, 841, {}, 'too_long'));
+  test('F1 code room_blocked', () => same(660, 720, { blocked: true }, 'room_blocked'));
+  test('F1 code overlap', () => same(630, 690, {}, 'overlap'));
 });
 
 describe('explainAvailability — E1–E9', () => {
@@ -105,24 +103,20 @@ describe('explainAvailability — E1–E9', () => {
 
 describe('explainAvailability — output is untrusted', () => {
   const adapterSaying = (explanation: unknown): ExplainAdapter => async () => ({ explanation } as { explanation: string });
-  const cases: [string, unknown][] = [
-    ['says available when the checker says unavailable', 'Athena 101 is available from 10:30 to 11:30.'],
-    ['says unavailable when the checker says available', 'Athena 101 is unavailable from 11:00 to 12:00.'],
-    ['names a time not in the request', 'Athena 101 is available from 11:00 to 12:00, free until 13:15.'],
-    ['is empty', '   '],
-    ['is not a string', 42],
-    ['is over 280 characters', 'Athena 101 is available from 11:00 to 12:00. ' + 'a'.repeat(300)],
-    ['has three sentences', 'Athena 101 is available. It is nice. It is quiet.'],
-  ];
-  test.each(cases)('F2 a model answer that %s becomes the fallback', async (name, bad) => {
-    const available = !name.startsWith('says available');
-    const input: ExplainInput = available
-      ? { roomLabel: 'Athena 101', start: '11:00', end: '12:00', isAvailable: true, reasonCode: 'available' }
-      : { roomLabel: 'Athena 101', start: '10:30', end: '11:30', isAvailable: false, reasonCode: 'overlap' };
+  const free: ExplainInput = { roomLabel: 'Athena 101', start: '11:00', end: '12:00', isAvailable: true, reasonCode: 'available' };
+  const busy: ExplainInput = { roomLabel: 'Athena 101', start: '10:30', end: '11:30', isAvailable: false, reasonCode: 'overlap' };
+  const falls = async (input: ExplainInput, bad: unknown) => {
     const r = await explainAvailability(input, adapterSaying(bad), 200);
     expect(r.status).toBe('fallback');
     expect(r.explanation).toBe(fallbackExplanation(input));
-  });
+  };
+  test('F2 a model answer that says available when the checker says unavailable becomes the fallback', () => falls(busy, 'Athena 101 is available from 10:30 to 11:30.'));
+  test('F2 a model answer that says unavailable when the checker says available becomes the fallback', () => falls(free, 'Athena 101 is unavailable from 11:00 to 12:00.'));
+  test('F2 a model answer that names a time not in the request becomes the fallback', () => falls(free, 'Athena 101 is available from 11:00 to 12:00, free until 13:15.'));
+  test('F2 a model answer that is empty becomes the fallback', () => falls(free, '   '));
+  test('F2 a model answer that is not a string becomes the fallback', () => falls(free, 42));
+  test('F2 a model answer that is over 280 characters becomes the fallback', () => falls(free, 'Athena 101 is available from 11:00 to 12:00. ' + 'a'.repeat(300)));
+  test('F2 a model answer that has three sentences becomes the fallback', () => falls(free, 'Athena 101 is available. It is nice. It is quiet.'));
   test('F2 the fallback text passes its own output check for every reason code', () => {
     for (const reasonCode of REASON_CODES) {
       const input: ExplainInput = { roomLabel: 'Athena 101', start: '11:00', end: '12:00', isAvailable: reasonCode === 'available', reasonCode };
@@ -161,16 +155,15 @@ describe('review fixes', () => {
     expect(evaluateAvailability(turing, 660, 720, NOW, INITIAL_BOOKINGS).reason).toMatch(/blocked/);
   });
   const other: ExplainInput = { roomLabel: 'Curie 202', start: '10:30', end: '11:30', isAvailable: false, reasonCode: 'overlap' };
-  test.each([
-    ['another room', 'Athena 101 is unavailable from 10:30 to 11:30.'],
-    ['a person from the booking data', 'Curie 202 is unavailable because Dr. Patel booked it.'],
-    ['a time written as 10.45', 'Curie 202 is unavailable from 10:30 to 11:30, back at 10.45.'],
-    ['a time in words', 'Curie 202 is unavailable, try half past two.'],
-  ])('V5 F2: an answer that names %s becomes the fallback', async (_n, text) => {
+  const falls = async (text: string) => {
     expect(validateOutput({ explanation: text }, other)).not.toBeNull();
     const r = await explainAvailability(other, async () => ({ explanation: text }), 200);
     expect(r.status).toBe('fallback');
-  });
+  };
+  test('V5 F2: an answer that names another room becomes the fallback', () => falls('Athena 101 is unavailable from 10:30 to 11:30.'));
+  test('V5 F2: an answer that names a person from the booking data becomes the fallback', () => falls('Curie 202 is unavailable because Dr. Patel booked it.'));
+  test('V5 F2: an answer that names a time written as 10.45 becomes the fallback', () => falls('Curie 202 is unavailable from 10:30 to 11:30, back at 10.45.'));
+  test('V5 F2: an answer that names a time in words becomes the fallback', () => falls('Curie 202 is unavailable, try half past two.'));
   test('V5 F2: the room label itself is still allowed in an answer', () => {
     expect(validateOutput({ explanation: 'Curie 202 is unavailable from 10:30 to 11:30, because the time overlaps an existing booking.' }, other)).toBeNull();
   });
