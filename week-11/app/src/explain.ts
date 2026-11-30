@@ -1,5 +1,6 @@
 import { toMinutes } from './booking';
 import type { ReasonCode } from './booking';
+import { INITIAL_BOOKINGS, ROOMS } from './sampleData';
 
 export type { ReasonCode };
 
@@ -75,6 +76,10 @@ export function validateInput(input: unknown): string | null {
   return null;
 }
 
+// names an answer may not bring in: other rooms and the people in the booking data
+const KNOWN_NAMES = [...ROOMS.map((r) => r.name), ...INITIAL_BOOKINGS.map((b) => b.bookedBy)];
+const OTHER_TIME_FORMS = /\b\d{1,2}[.h]\d{2}\b|o'clock|half past|quarter (past|to)|\bnoon\b|\bmidnight\b/i;
+
 const NEGATIVE = /\b(unavailable|not available|isn't available|is not available|cannot|can't|not free|not bookable)\b/gi;
 const POSITIVE = /\b(available|free|bookable)\b/i;
 
@@ -96,7 +101,15 @@ export function validateOutput(output: unknown, input: ExplainInput): string | n
   for (const m of t.match(/\b\d{1,2}:\d{2}\b/g) ?? []) {
     if (!allowed.has(toMinutes(m))) return `explanation names a time not in the request: ${m}`;
   }
-  if (/\b\d{1,2}\s?(am|pm)\b/i.test(t)) return 'explanation names a time not in the request';
+  if (/\b\d{1,2}\s?(am|pm)\b/i.test(t) || OTHER_TIME_FORMS.test(t)) {
+    return 'explanation names a time not in the request';
+  }
+  const lower = t.toLowerCase();
+  for (const name of KNOWN_NAMES) {
+    if (name.toLowerCase() !== input.roomLabel.toLowerCase() && lower.includes(name.toLowerCase())) {
+      return `explanation names something not in the request: ${name}`;
+    }
+  }
 
   const negative = NEGATIVE.test(t);
   NEGATIVE.lastIndex = 0;
