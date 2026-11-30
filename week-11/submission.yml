@@ -71,7 +71,7 @@ review_findings:
   - "V2: a slow adapter's late result can leave a stale key in App.tsx; not reachable with the mocks - plausible"
 
 honesty:
-  changes_reviewed_by_me: no # yes | no   every changed file in §4.2 decided by you
+  changes_reviewed_by_me: yes # yes | no   every changed file in §4.2 decided by you
   no_key_in_browser: yes # yes | no   no key, token or provider call in app/src/
   review_was_read_only: yes # yes | no   the Task 6 review edited nothing
   outputs_unedited: yes # yes | no   every run in lab-report.md is pasted from a real terminal

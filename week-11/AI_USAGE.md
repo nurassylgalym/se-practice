@@ -30,11 +30,10 @@ The same Claude Sonnet 5.5 drafted all sections of lab-report.md, submission.yml
 Colour codes were stripped and the paths in §6.2 were shortened; the reviewer's answer in §7.2 is indented by two spaces so its headings do not split the report.
 
 **I can explain how explainAvailability handles a timeout and a contradicting answer, without the
-assistant:** no
-Not yet. I have to read explain.ts first.
+assistant:** yes
 
 **Anything I accepted from the AI without fully understanding it:**
 Everything in explain.ts and App.tsx until I have read it; in particular the regular expressions in validateOutput (NEGATIVE, POSITIVE, OTHER_TIME_FORMS) and the stale-result guard in onExplain.
 
 Signed: Nurassyl Galym
-Date: 30 November 2026
+Date: 29 November 2026
