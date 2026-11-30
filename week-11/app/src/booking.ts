@@ -42,4 +42,4 @@ export function toMinutes(hhmm: string): number {
 export function parseNow(value: string, previous: number): number {
   const t = toMinutes(value);
   return Number.isNaN(t) ? previous : t;
-}
+}
