@@ -1,5 +1,7 @@
 import { describe, test, expect } from 'vitest';
 import { availabilityReason, canBook } from './booking';
+import { evaluateAvailability } from './availability';
+import { INITIAL_BOOKINGS, ROOMS } from './sampleData';
 import type { ReasonCode } from './booking';
 import {
   explainAvailability,
@@ -142,5 +144,34 @@ describe('the UI contract', () => {
     await explainAvailability(input, failingMockAdapter, 200);
     expect(canBook(req)).toBe(before);
     expect(input.isAvailable).toBe(false);
+  });
+});
+
+describe('review fixes', () => {
+  test('V1 F2: the status text follows the same reason code as the explanation (blocked room, past time)', () => {
+    const turing = ROOMS.find((r) => r.name === 'Turing 110')!;
+    const status = evaluateAvailability(turing, 480, 510, NOW, INITIAL_BOOKINGS).reason;
+    expect(availabilityReason({ start: 480, end: 510, now: NOW, blocked: true, bookings: [] })).toBe('past_time');
+    expect(status).toMatch(/strictly after the current time/);
+  });
+  test('V1 F2: a blocked room that also fails a time rule shows the time rule, as availabilityReason does', () => {
+    const turing = ROOMS.find((r) => r.name === 'Turing 110')!;
+    expect(evaluateAvailability(turing, 600, 780, NOW, INITIAL_BOOKINGS).reason).toMatch(/120 minutes/);
+    expect(evaluateAvailability(turing, 750, 720, NOW, INITIAL_BOOKINGS).reason).toMatch(/earlier than end/);
+    expect(evaluateAvailability(turing, 660, 720, NOW, INITIAL_BOOKINGS).reason).toMatch(/blocked/);
+  });
+  const other: ExplainInput = { roomLabel: 'Curie 202', start: '10:30', end: '11:30', isAvailable: false, reasonCode: 'overlap' };
+  test.each([
+    ['another room', 'Athena 101 is unavailable from 10:30 to 11:30.'],
+    ['a person from the booking data', 'Curie 202 is unavailable because Dr. Patel booked it.'],
+    ['a time written as 10.45', 'Curie 202 is unavailable from 10:30 to 11:30, back at 10.45.'],
+    ['a time in words', 'Curie 202 is unavailable, try half past two.'],
+  ])('V5 F2: an answer that names %s becomes the fallback', async (_n, text) => {
+    expect(validateOutput({ explanation: text }, other)).not.toBeNull();
+    const r = await explainAvailability(other, async () => ({ explanation: text }), 200);
+    expect(r.status).toBe('fallback');
+  });
+  test('V5 F2: the room label itself is still allowed in an answer', () => {
+    expect(validateOutput({ explanation: 'Curie 202 is unavailable from 10:30 to 11:30, because the time overlaps an existing booking.' }, other)).toBeNull();
   });
 });

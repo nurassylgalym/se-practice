@@ -1,4 +1,5 @@
 import type { Booking, Room } from './types';
+import { availabilityReason } from './booking';
 
 export interface CheckResult {
   ok: boolean;
@@ -76,19 +77,24 @@ export function evaluateAvailability(
   currentTime: number,
   bookings: Booking[]
 ): CheckResult {
-  const blocked = checkRoomBlocked(room);
-  if (!blocked.ok) return blocked;
+  if (!room) return checkRoomBlocked(room);
 
-  const interval = validateInterval(start, end, currentTime);
-  if (!interval.ok) return interval;
-
-  const duration = validateDuration(start, end);
-  if (!duration.ok) return duration;
-
-  const overlap = checkOverlap(room, start, end, bookings);
-  if (!overlap.ok) return overlap;
-
-  return { ok: true };
+  // the rule order lives in availabilityReason only; here the code just picks the message
+  const roomBookings = bookings.filter((b) => b.room === room.name);
+  const code = availabilityReason({ start, end, now: currentTime, blocked: room.blocked, bookings: roomBookings });
+  switch (code) {
+    case 'invalid_time':
+    case 'past_time':
+      return validateInterval(start, end, currentTime);
+    case 'too_long':
+      return validateDuration(start, end);
+    case 'room_blocked':
+      return checkRoomBlocked(room);
+    case 'overlap':
+      return checkOverlap(room, start, end, bookings);
+    default:
+      return { ok: true };
+  }
 }
 
 export function fmt(minutes: number): string {
