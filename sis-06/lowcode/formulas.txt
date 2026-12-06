@@ -1,0 +1,42 @@
+Club Seat Desk, low-code version: Google Sheets formulas (free Google account, no Apps Script).
+Sheet "Events": A1:D4 = code, title, capacity, open  (E1 Hack Night 10 yes / E2 Chess Club 4 yes / E3 Alumni Talk 20 no).
+Sheet "Requests": inputs are B (name), C (event), D (seats); one row per request, rows 2-31 hold the formulas below.
+Row 2 is shown; every other row r is the same with 2 -> r and the "above" ranges ending at row r-1.
+
+E2  status:
+  =IF(F2="","",IF(F2="confirmed","CONFIRMED","REJECTED"))
+
+F2  code:
+  =IF(COUNTA(B2:D2)=0,"",IF(OR(LEN(I2)<1,LEN(I2)>30),"invalid_name",IF(NOT(K2),"unknown_event",IF(NOT(L2),"invalid_seats",IF(NOT(N2),"event_closed",IF(P2,"duplicate",IF(D2>O2,"not_enough_seats","confirmed")))))))
+
+G2  message:
+  =IF(F2="","",IF(F2="confirmed","Reserved "&D2&" seat(s). "&(O2-D2)&" left.",IF(F2="invalid_name","Enter a name of 1 to 30 characters.",IF(F2="unknown_event","Unknown event. Choose E1, E2 or E3.",IF(F2="invalid_seats","Choose 1 to 4 seats.",IF(F2="event_closed","Registration for this event is closed.",IF(F2="duplicate","This name already has a reservation for this event.","Only "&O2&" seat(s) left.")))))))
+
+H2  seats_left:
+  =IF(F2="","",IF(NOT(K2),"-",IF(F2="confirmed",O2-D2,O2)))
+
+I2  name_trim:
+  =TRIM(B2)
+
+J2  event_norm:
+  =UPPER(TRIM(C2))
+
+K2  event_known:
+  =SUMPRODUCT(--(Events!$A$2:$A$4=J2))>0
+
+L2  seats_ok:
+  =IF(ISNUMBER(D2),AND(D2=INT(D2),D2>=1,D2<=4),FALSE)
+
+M2  taken_before:
+  =SUMPRODUCT(--(J$1:J1=J2),--(E$1:E1="CONFIRMED"),D$1:D1)
+
+N2  event_open:
+  =IF(K2,INDEX(Events!$D$2:$D$4,MATCH(J2,Events!$A$2:$A$4,0))="yes",FALSE)
+
+O2  left_before:
+  =IF(K2,INDEX(Events!$C$2:$C$4,MATCH(J2,Events!$A$2:$A$4,0))-M2,"")
+
+P2  is_duplicate:
+  =SUMPRODUCT((LOWER(I$1:I1)=LOWER(I2))*(J$1:J1=J2)*(E$1:E1="CONFIRMED"))>0
+
+Row 5 (T4) shows the "above" ranges: M5 = =SUMPRODUCT(--(J$1:J4=J5),--(E$1:E4="CONFIRMED"),D$1:D4)   P5 = =SUMPRODUCT((LOWER(I$1:I4)=LOWER(I5))*(J$1:J4=J5)*(E$1:E4="CONFIRMED"))>0

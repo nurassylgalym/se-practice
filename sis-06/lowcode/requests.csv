@@ -1,0 +1,13 @@
+ID,name,event,seats,status,code,message,seats_left,name_trim,event_norm,event_known,seats_ok,taken_before,event_open,left_before,is_duplicate
+T1,Aida,E1,2,CONFIRMED,confirmed,Reserved 2 seat(s). 8 left.,8,Aida,E1,TRUE,TRUE,0,TRUE,10,FALSE
+T2,Bek,E1,4,CONFIRMED,confirmed,Reserved 4 seat(s). 4 left.,4,Bek,E1,TRUE,TRUE,2,TRUE,8,FALSE
+T3,Dana,E1,5,REJECTED,invalid_seats,Choose 1 to 4 seats.,4,Dana,E1,TRUE,FALSE,6,TRUE,4,FALSE
+T4,,E1,1,REJECTED,invalid_name,Enter a name of 1 to 30 characters.,4,,E1,TRUE,TRUE,6,TRUE,4,FALSE
+T5,Aida,E1,1,REJECTED,duplicate,This name already has a reservation for this event.,4,Aida,E1,TRUE,TRUE,6,TRUE,4,TRUE
+T6,Saule,E3,1,REJECTED,event_closed,Registration for this event is closed.,20,Saule,E3,TRUE,TRUE,0,FALSE,20,FALSE
+T7,Mira,E1,4,CONFIRMED,confirmed,Reserved 4 seat(s). 0 left.,0,Mira,E1,TRUE,TRUE,6,TRUE,4,FALSE
+T8,Timur,E1,1,REJECTED,not_enough_seats,Only 0 seat(s) left.,0,Timur,E1,TRUE,TRUE,10,TRUE,0,FALSE
+T9,Omar,E9,1,REJECTED,unknown_event,"Unknown event. Choose E1, E2 or E3.",-,Omar,E9,FALSE,TRUE,0,FALSE,,FALSE
+T10,Omar,E2,abc,REJECTED,invalid_seats,Choose 1 to 4 seats.,4,Omar,E2,TRUE,FALSE,0,TRUE,4,FALSE
+T11,Omar,E2,1,CONFIRMED,confirmed,Reserved 1 seat(s). 3 left.,3,Omar,E2,TRUE,TRUE,0,TRUE,4,FALSE
+T12,Omar,E2,0,REJECTED,invalid_seats,Choose 1 to 4 seats.,3,Omar,E2,TRUE,FALSE,1,TRUE,3,TRUE

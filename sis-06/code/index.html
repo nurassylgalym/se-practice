@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Club Seat Desk</title>
+<style>
+  body { font: 16px system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #1b1f24; }
+  h1 { font-size: 1.4rem; } form { display: grid; gap: .6rem; grid-template-columns: 7rem 1fr; align-items: center; }
+  input, button { font: inherit; padding: .4rem .6rem; } button { grid-column: 2; justify-self: start; cursor: pointer; }
+  #result { margin: 1.2rem 0; padding: .8rem 1rem; border-radius: 6px; border: 1px solid #ccc; background: #f6f8fa; min-height: 3rem; }
+  #result.CONFIRMED { border-color: #1a7f37; background: #dafbe1; } #result.REJECTED { border-color: #cf222e; background: #ffebe9; }
+  table { border-collapse: collapse; width: 100%; } th, td { border-bottom: 1px solid #ddd; padding: .35rem .5rem; text-align: left; }
+  .muted { color: #57606a; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>Club Seat Desk</h1>
+<p class="muted">Reserve 1 to 4 seats for a club event. Fictional data only; nothing is saved when you close the page.</p>
+<form id="form" autocomplete="off">
+  <label for="name">Name</label><input id="name" name="name">
+  <label for="event">Event code</label><input id="event" name="event" placeholder="E1, E2 or E3">
+  <label for="seats">Seats</label><input id="seats" name="seats" placeholder="1 to 4">
+  <button type="submit" id="reserve">Reserve</button>
+</form>
+<div id="result" role="status" aria-live="polite"></div>
+<h2>Events</h2>
+<table><thead><tr><th>Code</th><th>Event</th><th>Capacity</th><th>Status</th><th>Seats left</th></tr></thead><tbody id="events"></tbody></table>
+<h2>Reservations</h2>
+<table><thead><tr><th>Name</th><th>Event</th><th>Seats</th></tr></thead><tbody id="reservations"></tbody></table>
+<script type="module" src="app.js"></script>
+</body>
+</html>
