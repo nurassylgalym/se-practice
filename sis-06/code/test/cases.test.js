@@ -54,3 +54,9 @@ test('hostile text is returned as data, never interpreted', () => {
   assert.equal(desk.reservations[0].name, name);
   assert.equal(seatsLeft(desk, 'E1'), 9);
 });
+
+test('finding 1: name length counts characters, not UTF-16 units', () => {
+  const desk = createDesk();
+  assert.equal(decide(desk, { name: '😀'.repeat(16), event: 'E1', seats: '1' }).status, 'CONFIRMED');
+  assert.equal(decide(desk, { name: '😀'.repeat(31), event: 'E1', seats: '1' }).code, 'invalid_name');
+});
