@@ -1,0 +1,11 @@
+Hostile input typed into the Requests sheet (own sheet, free Google account), rows 14 to 18, after T1-T12.
+Values below are the first nine columns of the sheet's own CSV export (name, event, seats, status, code, message, seats_left, name_trim).
+
+S1  name = 31 characters (abcdefghijklmnopqrstuvwxyz12345), E2, 1  -> REJECTED invalid_name   "Enter a name of 1 to 30 characters."  seats_left 3
+S2  name = Wild, event = E*, 1                                    -> REJECTED unknown_event  "Unknown event. Choose E1, E2 or E3."  seats_left -
+S3  name = O*, E2, 1   (Omar already holds E2)                    -> CONFIRMED confirmed      "Reserved 1 seat(s). 2 left."          seats_left 2
+S4  name = Half, E2, seats = 2.5                                  -> REJECTED invalid_seats   "Choose 1 to 4 seats."                 seats_left 2
+S5  name typed as =1+1, E2, 1                                     -> CONFIRMED confirmed      "Reserved 1 seat(s). 1 left."          seats_left 1, name_trim = 2
+
+S5: Google Sheets evaluated the typed text "=1+1" as a formula, so the stored name is the number 2, not the text "=1+1".
+The code-based version stores the text exactly as typed (see report section 7).
