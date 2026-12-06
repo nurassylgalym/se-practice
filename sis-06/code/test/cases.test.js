@@ -60,3 +60,11 @@ test('finding 1: name length counts characters, not UTF-16 units', () => {
   assert.equal(decide(desk, { name: '😀'.repeat(16), event: 'E1', seats: '1' }).status, 'CONFIRMED');
   assert.equal(decide(desk, { name: '😀'.repeat(31), event: 'E1', seats: '1' }).code, 'invalid_name');
 });
+
+test('finding 4: a desk has its own catalog copy; CATALOG is frozen', () => {
+  const a = createDesk();
+  a.catalog.E1.open = false;
+  assert.equal(CATALOG.E1.open, true);
+  assert.equal(createDesk().catalog.E1.open, true);
+  assert.equal(Object.isFrozen(CATALOG) && Object.isFrozen(CATALOG.E1), true);
+});
