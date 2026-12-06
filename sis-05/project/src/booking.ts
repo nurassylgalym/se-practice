@@ -14,14 +14,22 @@ export type ReasonCode =
   | 'room_blocked'
   | 'overlap';
 
+export const MINUTES_PER_DAY = 1440;
+export const MAX_DURATION = 120;
+
+/** Two bookings overlap when each starts before the other ends; touching at an endpoint is not an overlap. */
+export function overlaps(start: number, end: number, other: { start: number; end: number }): boolean {
+  return start < other.end && end > other.start;
+}
+
 /** The single place where the booking rules live. Same rules and order as before. */
 export function availabilityReason({ start, end, now, blocked, bookings }: BookingRequest): ReasonCode {
-  if (!(0 <= start && start < end && end <= 1440)) return 'invalid_time';
+  if (!(0 <= start && start < end && end <= MINUTES_PER_DAY)) return 'invalid_time';
   if (!(start > now)) return 'past_time';
-  if (end - start > 120) return 'too_long';
+  if (end - start > MAX_DURATION) return 'too_long';
   if (blocked) return 'room_blocked';
   for (const b of bookings) {
-    if (start < b.end && end > b.start) return 'overlap';
+    if (overlaps(start, end, b)) return 'overlap';
   }
   return 'available';
 }
@@ -42,4 +50,4 @@ export function toMinutes(hhmm: string): number {
 export function parseNow(value: string, previous: number): number {
   const t = toMinutes(value);
   return Number.isNaN(t) ? previous : t;
-}
+}
