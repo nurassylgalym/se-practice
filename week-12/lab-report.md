@@ -101,30 +101,43 @@ How each build will **show** the criterion: the field, the message, the rule.
 
 | Part | File in `app/` (and function) | What it does |
 | --- | --- | --- |
-| Validation | | |
-| Availability calculation | | |
-| UI display | | |
+| Validation | `app/src/check/validation.ts` (`parseInput`) | Turns the typed text into numbers; rule 1: a duration that is not a whole number, is 0 or less, or ends after 24:00 gives `invalid_time` with a sentence. |
+| Availability calculation | `app/src/check/rules.ts` (`decide`, `checkRoom`) | Rules 2-6 in the contract order through the unchanged `availabilityReason` in `app/src/booking.ts`; builds `isAvailable`, `reasonCode` and the message; reads B1 and B2 from `data.ts`, never writes. |
+| UI display | `app/src/check/CheckPage.tsx` (`CheckPage`) | The form (Start, Duration, Room blocked, Current time), the Check button, the result box and the bookings list. Prints everything as React text. |
 
 ### 4.2 How to run it
 
 ```text
-(paste here)
+cd week-12/app
+npm install
+npx vitest run                          # 86 tests
+npm run typecheck && npm run lint && npm run build
+npm run dev                             # page on http://127.0.0.1:5173
+python ../evidence/ui_cases.py          # T1-T8 and the hostile inputs against the running page (needs playwright)
 ```
 
 ### 4.3 The implementation prompt and the answer
 
-What you sent, exactly (the deck's prompt with `[environment]` replaced, and the contract if you sent
-it):
+What you sent, exactly (the deck's prompt with `[environment]` replaced, and the contract if you sent it):
 
 ```text
-(paste here)
+Act as a software engineering assistant. Implement the Smart Campus availability contract in my Week 11 project in week-12/app (React 18 + TypeScript, Vite, Tailwind, Vitest). Keep all six acceptance criteria unchanged. Use fictional data only. Separate deterministic booking rules from presentation. Explain limitations and provide tests. Do not invent successful test results.
+
+Contract (README section 3 of week-12): Room A-101, B1 10:00-11:00 and B2 14:00-15:00, now 09:00 as an input, blocked = no unless stated. Inputs start (HH:MM), durationMinutes, roomBlocked, now, bookings (never changed). Outputs isAvailable, reasonCode, message. Rules in this order: invalid_time, past_time, too_long, room_blocked, overlap, available (overlap is start < booking.end and end > booking.start). SC1-SC6 and T1-T8 as in section 3.4 and 3.5.
 ```
 
 The assistant's answer, pasted unedited (its description of each changed file is enough if the code
 is long):
 
 ```text
-(paste here)
+I built the contract in week-12/app and left the Week 11 files in place. Changes:
+- src/check/data.ts: Room A-101 and B1, B2 as a frozen array, so a check can only read them (SC5).
+- src/check/validation.ts: parseInput turns the typed text into numbers. A duration that is not a whole number, is 0 or less, or ends after 24:00 gives invalid_time with a sentence (SC2, SC6).
+- src/check/rules.ts: decide applies rules 2-6 through the existing availabilityReason in src/booking.ts (not edited), and builds isAvailable, reasonCode and the message.
+- src/check/CheckPage.tsx and src/App.tsx: the form with Start, Duration, Room blocked and Current time, the result box and the bookings list. Messages are rendered as text, not HTML.
+- src/check/check.test.ts: 27 tests for T1-T8, the rule order, the 24:00 and 120-minute edges and hostile durations.
+Limitations: a start or current time that cannot be read as HH:MM is also reported as invalid_time, which section 3.3 does not list. The page is checked by a Playwright script, not by a vitest component test. availability.ts and explain.ts from Week 11 are still tested but the page no longer uses them.
+Results: the first run of the new tests was 86 passed, 1 failed. The failure was my own wrong expectation (I expected overlap for 11:00 + 120 min, but 11:00-13:00 touches B1 and ends before B2). I fixed the test, not the rule. Second run: 86 passed (86). typecheck, lint and build are clean. I did not run the page in a real phone, only at 375 px in headless Chrome.
 ```
 
 ### 4.4 Every changed file, decided
@@ -133,13 +146,19 @@ is long):
 
 | File | What the assistant changed | Decision | Why |
 | --- | --- | --- | --- |
-| | | | |
-| | | | |
+| `app/src/check/data.ts` | new: Room A-101 and the frozen B1, B2 | accept | Matches README 3.1; `Object.freeze` makes T8 checkable. |
+| `app/src/check/validation.ts` | new: `parseInput`, rule 1 | accept | Covers duration `abc`, `-5`, `1.5`, empty and past 24:00; one extension (unreadable start or now gives `invalid_time`) is listed as a limitation. |
+| `app/src/check/rules.ts` | new: `decide` and `checkRoom`, messages | accept | Reuses the tested `availabilityReason` instead of a second copy of the rules (the duplicated-rule risk from Week 10). |
+| `app/src/check/CheckPage.tsx` | new: the form, the result box, the bookings list | accept | Text inputs and `{text}` rendering, no `innerHTML`; checked at 1280 and 375 px. |
+| `app/src/App.tsx` | replaced by a three-line page that renders `CheckPage` | accept | The Week 11 page took a room and an end time, the contract takes a start and a duration. The old page is still in the baseline commit. |
+| `app/src/check/check.test.ts` | new: 27 tests (T1-T8 and edges) | modify | One test expected `overlap` for 11:00 + 120 min by mistake. I changed the test, not the rule. |
+| `app/src/booking.ts` | no change | reject | Any change to `availabilityReason` would be a booking rule change (README 3.3), so it stays as in Week 11. |
 
 ### 4.5 Desktop and narrow screens
 
 <!-- What evidence/code-desktop.png and evidence/code-narrow.png show, and anything you changed so the
      page works at phone width. Write below this line -->
+`code-desktop.png` (1280 px) shows T1: Start 11:30, Duration 60, the green box with Available, `isAvailable: true`, `reasonCode: available` and "Room A-101 is available 11:30-12:30.", next to the bookings B1 and B2. `code-narrow.png` (375 px) shows T2 in one column: Unavailable, `overlap`, "Overlaps the booking 10:00-11:00." The grid is one column below the `md` breakpoint, so no change was needed for phone width. The page has no horizontal overflow at 375 px (measured: 0 px, `evidence/ui-run.txt`).
 
 ---
 
@@ -188,14 +207,14 @@ One row per requirement it could not meet, and what you did instead. If it met t
 
 | ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | 11:30, 60 min | Available · `available` | | | | |
-| T2 | 10:30, 60 min | Unavailable · `overlap` | | | | |
-| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | | | | |
-| T4 | 11:30, 0 min | validation error · `invalid_time` | | | | |
-| T5 | 11:30, 121 min | validation error · `too_long` | | | | |
-| T6 | 08:00, 30 min | validation error · `past_time` | | | | |
-| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | | | | |
-| T8 | run T1-T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | | | | |
+| T1 | 11:30, 60 min | Available · `available` | `isAvailable=true`, `reasonCode=available`, "Room A-101 is available 11:30-12:30." | PASS | | |
+| T2 | 10:30, 60 min | Unavailable · `overlap` | `false`, `overlap`, "Overlaps the booking 10:00-11:00." | PASS | | |
+| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | `false`, `room_blocked`, "Room A-101 is blocked." | PASS | | |
+| T4 | 11:30, 0 min | validation error · `invalid_time` | `false`, `invalid_time`, "Enter a duration from 1 to 120 minutes." | PASS | | |
+| T5 | 11:30, 121 min | validation error · `too_long` | `false`, `too_long`, "A booking can last at most 120 minutes." | PASS | | |
+| T6 | 08:00, 30 min | validation error · `past_time` | `false`, `past_time`, "Choose a start time later than now." | PASS | | |
+| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | `true`, `available`, "Room A-101 is available 13:00-14:00." | PASS | | |
+| T8 | run T1-T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | After T1-T7 the page still lists B1 10:00-11:00 and B2 14:00-15:00; unit test T8 compares the frozen array before and after: unchanged | PASS | | |
 
 ---
 

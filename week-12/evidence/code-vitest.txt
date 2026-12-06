@@ -1,0 +1,8 @@
+ RUN  v3.2.4 /home/claude/work/wk/week-12/app
+ ✓ src/explain.test.ts (32 tests) 107ms
+ ✓ src/check/check.test.ts (27 tests) 5ms
+ ✓ src/booking.test.ts (27 tests) 5ms
+ Test Files  3 passed (3)
+      Tests  86 passed (86)
+   Start at  15:11:17
+   Duration  702ms (transform 87ms, setup 0ms, collect 128ms, tests 117ms, environment 0ms, prepare 142ms)

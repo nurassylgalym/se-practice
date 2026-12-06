@@ -1,0 +1,14 @@
+T1 input=(11:30, 60 min, blocked=no) -> isAvailable=true reasonCode=available message='Room A-101 is available 11:30-12:30.'
+T2 input=(10:30, 60 min, blocked=no) -> isAvailable=false reasonCode=overlap message='Overlaps the booking 10:00-11:00.'
+T3 input=(11:30, 60 min, blocked=yes) -> isAvailable=false reasonCode=room_blocked message='Room A-101 is blocked.'
+T4 input=(11:30, 0 min, blocked=no) -> isAvailable=false reasonCode=invalid_time message='Enter a duration from 1 to 120 minutes.'
+T5 input=(11:30, 121 min, blocked=no) -> isAvailable=false reasonCode=too_long message='A booking can last at most 120 minutes.'
+T6 input=(08:00, 30 min, blocked=no) -> isAvailable=false reasonCode=past_time message='Choose a start time later than now.'
+T7 input=(13:00, 60 min, blocked=no) -> isAvailable=true reasonCode=available message='Room A-101 is available 13:00-14:00.'
+T8 bookings before: B1 10:00-11:00 | B2 14:00-15:00
+T8 bookings after T1-T7: B1 10:00-11:00 | B2 14:00-15:00 -> unchanged
+hostile abc: isAvailable=false reasonCode=invalid_time message='Enter a duration from 1 to 120 minutes.' img_elements_in_result=0 dialogs=0
+hostile -5: isAvailable=false reasonCode=invalid_time message='Enter a duration from 1 to 120 minutes.' img_elements_in_result=0 dialogs=0
+hostile xss: isAvailable=false reasonCode=invalid_time message='Enter a duration from 1 to 120 minutes.' img_elements_in_result=0 dialogs=0
+alert dialogs fired in total: 0
+narrow 375px: horizontal overflow px = 0
