@@ -51,7 +51,7 @@ Every command below exists in `package.json`. Run them from this folder.
 
 ## Forbidden actions
 
-- Never commit secrets: no API keys, passwords, tokens or `.env` files. Do not print them either.
+- Never commit secrets: no API keys, passwords, tokens, `.env` or `.env.*` files (only `.env.example`, with no real values, may be committed). Do not print them either.
 - Never deploy or publish anywhere (no Netlify, no production). A human reviews and merges.
 - Never run destructive commands: no `rm -rf`, no `git push --force`, no `git reset --hard`, no deleting branches or files outside `src/` and `dist/`.
 - Never add, remove or upgrade a dependency, and never edit `package-lock.json` by hand, without a human reviewing it first. `npm install <package>` and `npm audit fix` count as dependency changes.
