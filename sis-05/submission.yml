@@ -41,14 +41,13 @@ decision:
   mitigated: [R1, R2]           # the two IDs of 8.1 and 8.2, e.g. [R1, R3]
   release: "conditional"        # go | conditional | no-go
 
-checker:                        # from your LAST run of python tests/check_sis.py
-  pass: 22
-  fail: 1
+checker:
+  pass: 23
+  fail: 0
   error: 0
-  commit: "39ba876"             # the commit you ran it at: git rev-parse --short HEAD
-                                # (normally the commit just before you commit this file — that is fine)
-  known_fails: [L14]            # every check still FAIL or ERROR, as in report.md 11.4, e.g. [P6]
-
+  commit: "7fc0c8b"
+  known_fails: []
+  
 review_findings:
   # Three or more. One line each, and each one names what it is about: a risk ID (R1...),
   # an acceptance criterion (AC1-AC5), a readiness row (1a-3d), or a file.
