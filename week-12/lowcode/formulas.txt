@@ -1,0 +1,44 @@
+Smart Campus - Room A-101, low-code build (Google Sheets, free personal account)
+Function names in English, ";" as separator, exactly as typed. The sheet shows them in Russian.
+
+=== Tab "Bookings" (the fixed data, nothing writes to it) ===
+A1:E1   id | start | end | startMin | endMin
+A2      B1
+B2      10:00
+C2      11:00
+D2      =ROUND(B2*1440;0)
+E2      =ROUND(C2*1440;0)
+A3      B2
+B3      14:00
+C3      15:00
+D3      =ROUND(B3*1440;0)
+E3      =ROUND(C3*1440;0)
+
+=== Tab "Check" ===
+Inputs (typed by hand for each test)
+B3  start            11:30
+B4  durationMinutes  60
+B5  roomBlocked      no          (dropdown: no / yes, data validation, rejects other input)
+B6  now              09:00
+
+Helper cells
+B12 start (min)         =IF(ISNUMBER(B3);ROUND(B3*1440;0);"")
+B13 duration (whole)    =IF(ISNUMBER(B4);IF(B4=INT(B4);B4;"");"")
+B14 now (min)           =IF(ISNUMBER(B6);ROUND(B6*1440;0);"")
+B15 end (min)           =IF(AND(ISNUMBER(B12);ISNUMBER(B13));B12+B13;"")
+B16 overlapping booking row (0 = none)
+                        =IF(ISNUMBER(B15);IFERROR(MATCH(1;ARRAYFORMULA((B12<Bookings!$E$2:$E$3)*(B15>Bookings!$D$2:$D$3));0);0);0)
+B17 inputs valid        =AND(ISNUMBER(B12);ISNUMBER(B13);ISNUMBER(B14);B12>=0;B12<1440;B14>=0;B14<1440;B13>0;B15<=1440)
+
+Outputs
+B9  reasonCode   (rule order: invalid_time, past_time, too_long, room_blocked, overlap, available)
+    =IF(NOT(B17);"invalid_time";IF(B12<=B14;"past_time";IF(B13>120;"too_long";IF(B5<>"no";"room_blocked";IF(B16>0;"overlap";"available")))))
+B8  isAvailable
+    =B9="available"
+B10 message
+    =IF(B9="available";"Room A-101 is available "&TEXT(INT(B12/60);"00")&":"&TEXT(MOD(B12;60);"00")&"-"&TEXT(INT(B15/60);"00")&":"&TEXT(MOD(B15;60);"00")&".";IF(B9="overlap";"Overlaps the booking "&TEXT(INT(INDEX(Bookings!$D$2:$D$3;B16)/60);"00")&":"&TEXT(MOD(INDEX(Bookings!$D$2:$D$3;B16);60);"00")&"-"&TEXT(INT(INDEX(Bookings!$E$2:$E$3;B16)/60);"00")&":"&TEXT(MOD(INDEX(Bookings!$E$2:$E$3;B16);60);"00")&".";IF(B9="room_blocked";"Room A-101 is blocked.";IF(B9="too_long";"A booking can last at most 120 minutes.";IF(B9="past_time";"Choose a start time later than now.";IF(NOT(ISNUMBER(B12));"Enter the start time as HH:MM.";IF(NOT(ISNUMBER(B14));"Enter the current time as HH:MM.";IF(OR(NOT(ISNUMBER(B13));B13<=0);"Enter a duration from 1 to 120 minutes.";"The booking must end by 24:00."))))))))
+
+Rules in words
+- Overlap uses the same test as the code build: start < booking end AND end > booking start, so 13:00-14:00 touching B2 at 14:00 is free (T7).
+- roomBlocked fails closed: anything other than "no" counts as blocked.
+- Known gap: a typed 1.5 in B4 is turned into a date by the sheet (1 May = 46143), so reasonCode is invalid_time (right) but the message is "The booking must end by 24:00." (wrong text). See lab-report.md 7.2 and 8.
