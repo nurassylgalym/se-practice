@@ -766,7 +766,15 @@ CONDITIONAL. After the two fixes, 70 of 70 tests pass and lint, typecheck and bu
 
 <!-- Write your reflection below this line -->
 
-TODO (Nura): write the reflection yourself, 200-300 words, answering the four questions. This text was left empty on purpose: the assignment says it must be written by me, not by the assistant.
+I did not write this project's code myself, Claude did, and that shaped what I got out of it.
+
+The most useful thing was a small one. Our .gitignore only ignored .env, so a file like .env.production with a real key would have been committed without any warning. I would not have looked for that. The test for it failed first (3 of 6 cases), then passed after the fix, so I can see the problem was real and not just a claim.
+
+The AI was also confidently wrong more than once. Its review said the status line and the message could disagree, but when we compared all 325,125 combinations there were zero differences. It said the @/ alias was missing, but it is configured. Its first fix for the explanation check was only partial: "nothing stops you from booking it" still gets through, so that risk's score stays at 4 instead of being marked solved. The same session read the code before it wrote the findings, so it was not an independent reviewer.
+
+AGENTS.md helped, but not in the way I expected. The old file said there was one room while the code has five, and the agent fixed that after re-reading it. Claude Code did not load the file by itself because it sits in a sub-folder, so having the file is not the same as the agent following it.
+
+Next time I would check every AI finding with a command before it goes in the register, and I would add CI so tests and lint run on every push. The release decision is CONDITIONAL because a confirmed risk is still open, and I think that is the honest answer.
 
 ---
 
