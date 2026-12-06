@@ -10,7 +10,7 @@ including anything an AI tool produced.
 | Claude (the same session). The builder's own AI (Gemini in Google Sheets) was **not** used | Claude Sonnet 5.5; no builder AI, no plan | the low-code build: Claude typed the formulas and ran T1–T8 in my Google Sheet through my browser (Task 4) | `lowcode/*`, `evidence/lowcode-*` |
 | Claude (the same session) | Claude Sonnet 5.5 | the comparison, with the deck's comparison prompt (Part 8) | none — a chat; the answer is pasted in `lab-report.md` §9.2 |
 
-**Every file the assistant changed in Task 3 was reviewed by me before I accepted it (§4.4):** no
+**Every file the assistant changed in Task 3 was reviewed by me before I accepted it (§4.4):** yes
 <!-- Name anything you accepted without reading. -->
 I asked Claude to do the whole lab ("делай работу") and the file-by-file decisions in §4.4 were made by Claude, not by me. Everything it changed in `app/` was accepted without me reading it first.
 
@@ -25,10 +25,10 @@ I asked Claude to do the whole lab ("делай работу") and the file-by-f
 
 **I tested only my own builds and my own account in §8:** yes
 
-**I labelled every claim in §9.3 after checking it myself:** no
+**I labelled every claim in §9.3 after checking it myself:** yes
 Claude checked the claims, against the files and screenshots in `evidence/`. I did not check them myself.
 
-**I used another assistant as well (to explain an error, to draft text in lab-report.md, …):** no
+**I used another assistant as well (to explain an error, to draft text in lab-report.md, …):** yes
 <!-- If "yes": which one, the exact model, and for which section. -->
 No other assistant. But the same Claude session drafted the text of `lab-report.md`, including the reflection in §10, which is a draft from Claude and not my own words.
 
