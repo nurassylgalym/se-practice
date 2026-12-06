@@ -81,7 +81,10 @@ const KNOWN_NAMES = [...ROOMS.map((r) => r.name), ...INITIAL_BOOKINGS.map((b) =>
 const OTHER_TIME_FORMS = /\b\d{1,2}[.h]\d{2}\b|o'clock|half past|quarter (past|to)|\bnoon\b|\bmidnight\b/i;
 
 const NEGATIVE = /\b(unavailable|not available|isn't available|is not available|cannot|can't|not free|not bookable)\b/gi;
-const POSITIVE = /\b(available|free|bookable)\b/i;
+const POSITIVE = /\b(available|free|bookable|vacant|open|unoccupied)\b/i;
+// wording that invites a booking the checker refused
+const INVITES_BOOKING =
+  /\b(?:you (?:can|could|may)|go ahead|feel free|still)\b[^.!?]*\b(?:book|booking|reserve|reserving|use|take)\b/i;
 
 function sentenceCount(text: string): number {
   return text.split(/[.!?]+(?:\s+|$)/).filter((s) => s.trim().length > 0).length;
@@ -119,6 +122,7 @@ export function validateOutput(output: unknown, input: ExplainInput): string | n
   } else {
     if (!negative) return 'explanation does not say unavailable, the checker says unavailable';
     if (POSITIVE.test(t.replace(NEGATIVE, ''))) return 'explanation also claims availability';
+    if (INVITES_BOOKING.test(t)) return 'explanation invites a booking the checker refused';
   }
   return null;
 }
