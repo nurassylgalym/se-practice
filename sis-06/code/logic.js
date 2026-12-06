@@ -1,14 +1,14 @@
 // Core logic: decides one request against the catalog and the reservation list. No text, no DOM.
 import { validateRequest } from './validate.js';
 
-export const CATALOG = {
-  E1: { title: 'Hack Night', capacity: 10, open: true },
-  E2: { title: 'Chess Club', capacity: 4, open: true },
-  E3: { title: 'Alumni Talk', capacity: 20, open: false },
-};
+export const CATALOG = Object.freeze({
+  E1: Object.freeze({ title: 'Hack Night', capacity: 10, open: true }),
+  E2: Object.freeze({ title: 'Chess Club', capacity: 4, open: true }),
+  E3: Object.freeze({ title: 'Alumni Talk', capacity: 20, open: false }),
+});
 
 export function createDesk(catalog = CATALOG) {
-  return { catalog, reservations: [] };
+  return { catalog: structuredClone(catalog), reservations: [] }; // own copy: changing one desk never leaks into CATALOG or another desk
 }
 
 export function seatsLeft(desk, event) {
