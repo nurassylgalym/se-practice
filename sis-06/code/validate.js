@@ -7,7 +7,8 @@ export function validateRequest(raw, catalog) {
   const name = String(raw?.name ?? '').trim();
   const typed = String(raw?.event ?? '').trim().toUpperCase();
   const event = Object.hasOwn(catalog, typed) ? typed : undefined; // known events keep their seats_left on every error
-  if (name.length < 1 || name.length > NAME_MAX) return { ok: false, code: 'invalid_name', event };
+  const nameLength = [...name].length; // count characters (code points), not UTF-16 units
+  if (nameLength < 1 || nameLength > NAME_MAX) return { ok: false, code: 'invalid_name', event };
   if (!event) return { ok: false, code: 'unknown_event' };
 
   const text = String(raw?.seats ?? '').trim();
