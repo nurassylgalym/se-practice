@@ -64,3 +64,14 @@ describe('SC6: hostile or broken input gets a sentence, never a crash', () => {
   });
   test('00:00 as now is a valid now', () => expectCode(run('00:30', '30', false, '00:00'), 'available', true));
 });
+
+describe('Week 13 regression: the 121-minute message (#20)', () => {
+  test('C3: 121 minutes is too_long and says the limit', () => {
+    const d = run('11:30', '121');
+    expectCode(d, 'too_long', false);
+    expect(d.message).toBe('121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less, or split it into two bookings.');
+    expect(d.message).toContain('120');
+    expect(d.message).toContain('121');
+  });
+  test('C2: 120 minutes, the limit, is still available', () => expectCode(run('11:30', '120'), 'available', true));
+});

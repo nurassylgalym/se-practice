@@ -17,7 +17,7 @@ export function decide(req: ParsedRequest, bookings: readonly FixedBooking[] = B
   const messages: Record<ReasonCode, string> = {
     invalid_time: 'Enter a duration from 1 to 120 minutes.',
     past_time: 'Choose a start time later than now.',
-    too_long: 'A booking can last at most 120 minutes.',
+    too_long: `${req.end - req.start} minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less, or split it into two bookings.`,
     room_blocked: `${ROOM_NAME} is blocked.`,
     overlap: clash ? `Overlaps the booking ${hhmm(clash.start)}-${hhmm(clash.end)}.` : 'Overlaps an existing booking.',
     available: `${ROOM_NAME} is available ${hhmm(req.start)}-${hhmm(req.end)}.`,
