@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -13,15 +13,16 @@
 <body data-page="home">
   <a class="skip" href="#main" data-i18n="ui.skip">Skip to content</a>
 
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker__track">
+  <div class="ticker">
+    <div class="ticker__track" aria-hidden="true">
       <span data-i18n="ticker">Nurassyl Galym ✕ Information Systems ✕ Kazakh / Russian ✕ English C1 ✕ Turkish A2 ✕ French A1 ✕ Astana → Kaunas → Almaty ✕ </span>
       <span data-i18n="ticker">Nurassyl Galym ✕ Information Systems ✕ Kazakh / Russian ✕ English C1 ✕ Turkish A2 ✕ French A1 ✕ Astana → Kaunas → Almaty ✕ </span>
     </div>
+    <button class="ticker__toggle" type="button" data-i18n="ui.pause">Pause</button>
   </div>
 
   <header class="topbar">
-    <a class="topbar__logo h" href="index.html" data-i18n-attr="aria-label:ui.home" aria-label="Nurassyl Galym, home page">NG.</a>
+    <a class="topbar__logo h" href="index.html" data-i18n-attr="aria-label:ui.home" aria-label="NG, Nurassyl Galym, home page">NG.</a>
     <nav class="topbar__nav" data-i18n-attr="aria-label:ui.navMain" aria-label="Main">
       <a href="#lineup" data-i18n="nav.lineup">Lineup</a>
       <a href="#projects" data-i18n="nav.projects">Projects &amp; Awards</a>
@@ -124,20 +125,21 @@
         <h2 id="contact-title" class="h" data-i18n="contact.title">Door policy</h2>
         <p data-i18n="contact.text">No phone number. No home address. E-mail or GitHub, that's it.</p>
 
-        <form id="contact-form" class="form" novalidate>
+        <!-- Hidden until main.js runs: without JavaScript the form would put the message in the URL. -->
+        <form id="contact-form" class="form" novalidate hidden>
           <h3 class="form__title h" data-i18n="contact.formTitle">Write to me</h3>
 
           <label for="name" data-i18n="contact.name">Your name</label>
-          <input id="name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="name-error">
-          <p id="name-error" class="form__error" aria-live="polite"></p>
+          <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+          <p id="name-error" class="form__error"></p>
 
           <label for="email" data-i18n="contact.email">Your e-mail</label>
           <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
-          <p id="email-error" class="form__error" aria-live="polite"></p>
+          <p id="email-error" class="form__error"></p>
 
           <label for="message" data-i18n="contact.message">Message</label>
           <textarea id="message" name="message" rows="5" required aria-describedby="message-error"></textarea>
-          <p id="message-error" class="form__error" aria-live="polite"></p>
+          <p id="message-error" class="form__error"></p>
 
           <button type="submit" class="button" data-i18n="contact.send">Open in my mail app</button>
           <p class="form__hint" data-i18n="contact.hint">Nothing is sent to a server: the site opens your own mail app with this text.</p>
