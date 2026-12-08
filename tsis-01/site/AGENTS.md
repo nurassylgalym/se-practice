@@ -20,6 +20,7 @@ Out of scope: login, database, server-side code, analytics, cookies, frameworks,
   no-JavaScript fallback and must equal `lang/en.js`.
 - Attributes are translated with `data-i18n-attr="aria-label:key"`.
 - Build DOM with `createElement` / `textContent`; never `innerHTML` with user input.
+- Cache: InfinityFree caches CSS/JS/images for 30 days, so every changed asset needs a new `?v=N` in the three pages' links.
 - CSS: BEM-like class names (`block__element--modifier`), colours only through the `:root` variables.
 - Accessibility: semantic elements, labels for inputs, `alt` on every image, visible focus,
   touch targets ≥ 44 px, honour `prefers-reduced-motion`.
