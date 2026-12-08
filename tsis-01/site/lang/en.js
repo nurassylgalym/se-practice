@@ -6,7 +6,7 @@ window.I18N.en = {
     privacy: { title: "Privacy & how this site was made — Nurassyl Galym", description: "What this website publishes, what it does not collect, and how it was made with AI." },
     notfound: { title: "404 — page not found — Nurassyl Galym", description: "This page does not exist on Nurassyl Galym's website." }
   },
-  ui: { skip: "Skip to content", navMain: "Main", navLang: "Language", home: "Nurassyl Galym, home page" },
+  ui: { skip: "Skip to content", navMain: "Main", navLang: "Language", home: "NG, Nurassyl Galym, home page", pause: "Pause", play: "Play" },
   nav: { lineup: "Lineup", projects: "Projects & Awards", gallery: "Gallery", contact: "Contact" },
   ticker: "Nurassyl Galym ✕ Information Systems ✕ Kazakh / Russian ✕ English C1 ✕ Turkish A2 ✕ French A1 ✕ Astana → Kaunas → Almaty ✕ ",
   hero: {
