@@ -6,19 +6,24 @@ anything, and follow it over any general habit of yours.
 ## Project
 
 A React + TypeScript page (Vite) that tells a student whether a campus room is free for a
-requested time. The booking rule lives in `src/booking.ts` (`canBook`); the page is `src/App.tsx`;
-the tests are in `src/booking.test.ts`.
+requested time. The rule order lives in `src/booking.ts` (`availabilityReason`, rules 2-6); the
+Week 12/13 checker is in `src/check/`: `validation.ts` (rule 1, `invalid_time`), `rules.ts`
+(`checkRoom`, the messages), `data.ts` (the fixed bookings B1 and B2), `CheckPage.tsx` (the page).
+Tests: `src/check/check.test.ts` (the contract cases, C2/C3 regression for #19/#20),
+`src/booking.test.ts`, `src/explain.test.ts`.
 
 Keep one fictional room with made-up sample data. Never use real names, real timetables or the KBTU portal.
 
 ## Acceptance contract
 
-- AC1 Reject start ≥ end and requests in the past.
-- AC2 Enforce the maximum allowed duration (120 minutes).
-- AC3 Reject a blocked room.
-- AC4 Reject overlaps; allow bookings that only touch at endpoints.
-- AC5 Return Available / Unavailable without changing booking data.
-- AC6 Preserve clear UI feedback on desktop and mobile.
+Numbered as in the Week 13 README and deck:
+
+- AC1 start time is in the future.
+- AC2 duration is > 0 and <= 120 minutes.
+- AC3 overlapping bookings are unavailable (bookings that only touch at endpoints are fine).
+- AC4 blocked room is unavailable.
+- AC5 result is clear; bookings remain unchanged.
+- AC6 invalid inputs show understandable feedback (desktop and mobile).
 
 ## Commands
 
