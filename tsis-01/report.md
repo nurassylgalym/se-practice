@@ -107,14 +107,14 @@ At least one criterion per story, in Given / When / Then:
 | Item | Stories / requirements | Priority | Iteration | Status |
 | --- | --- | --- | --- | --- |
 | Requirements, privacy decisions, design and UML | all | must | 1 | done |
-| Page skeleton: hero, lineup, projects, contact, footer (semantic HTML) | US-01, US-04, FR-01–FR-03, FR-10 | must | 1 | in progress |
-| Three language files and the switch that keeps the page | US-02, FR-06, FR-08, NFR-07 | must | 1 | in progress |
-| Responsive layout down to 320 px | US-03, NFR-01 | must | 1 | in progress |
-| Contact form with validation in three languages | US-05, FR-05 | must | 2 | to do |
-| Privacy page and 404 page | US-07, US-08, FR-07, FR-09 | must | 2 | to do |
-| Accessibility pass (skip link, focus, contrast, reduced motion) | US-06, NFR-02, NFR-03 | must | 2 | to do |
-| Tests, automated checks, agentic review and its corrections | NFR-02, NFR-05, NFR-07 | must | 2 | to do |
-| Gallery with my own photos (EXIF removed) | FR-04, NFR-04, NFR-06 | should | 3 | to do |
+| Page skeleton: hero, lineup, projects, contact, footer (semantic HTML) | US-01, US-04, FR-01–FR-03, FR-10 | must | 1 | done |
+| Three language files and the switch that keeps the page | US-02, FR-06, FR-08, NFR-07 | must | 1 | done |
+| Responsive layout down to 320 px | US-03, NFR-01 | must | 1 | done |
+| Contact form with validation in three languages | US-05, FR-05 | must | 2 | done |
+| Privacy page and 404 page | US-07, US-08, FR-07, FR-09 | must | 2 | done |
+| Accessibility pass (skip link, focus, contrast, reduced motion) | US-06, NFR-02, NFR-03 | must | 2 | done |
+| Tests, automated checks, agentic review and its corrections | NFR-02, NFR-05, NFR-07 | must | 2 | done |
+| Gallery with my own photos (EXIF removed) | FR-04, NFR-04, NFR-06 | should | 3 | waiting for my photos |
 | Deployment on InfinityFree with HTTPS and security headers | NFR-05 | must | 3 | to do |
 | Extra language (Turkish) | — | could | later | not planned |
 
@@ -125,10 +125,10 @@ is optional: a question you asked me, and the answer, if any.
 
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
-| CP1 Requirements | | | | |
-| CP2 Design | | | | |
-| CP3 Prototype | | | | |
-| CP4 Quality | | | | |
+| CP1 Requirements | 2026-12-08 | 1540766 | — | Baseline, 10 FR, 7 NFR, 8 stories with 9 Given/When/Then criteria, backlog in 3 iterations; content inventory, 13 personal details classified, five risks, contact method |
+| CP2 Design | 2026-12-08 | 3d55509, 15efacb | — | Sitemap, desktop and mobile wireframes (SVG), sequence diagram of the language switch and component diagram (PlantUML), architecture, 4 design decisions, licences; fonts changed to ones with all Kazakh letters |
+| CP3 Prototype | 2026-12-08 | 4f74af6 | Teacher (Teams, 7 Dec): is a portfolio design OK as a personal site? — "Example you provided is okay" | First AI output committed unchanged: 3 pages, CSS, i18n engine, kk/ru/en texts, contact form, README, AGENTS.md; §5 first prompt |
+| CP4 Quality | 2026-12-08 | 5b675bc .. 21f1fb2 | — | 21 executed tests (16/18 on the first output → 21/21), axe 0 violations, html-validate clean, Lighthouse 100/100/96/100; agentic review with 5 accepted, 2 corrected, 3 rejected; §6–§8 and ai-evidence.md with 6 exchanges |
 | CP5 Launch | | | | |
 
 ---
@@ -261,13 +261,29 @@ is none.
 
 ### 5.1 The first version
 
-**First usable output, committed unchanged:** (the commit hash)
+**First usable output, committed unchanged:** 4f74af6
 
 The exact initial prompt:
 
 ```text
-(paste here)
+[attached: TSIS_01.zip, TSIS_01_Handout.docx; the Berlin design canvas open in the Claude app]
+
+TSIS 01: Personal Website
+Due December 11, 2026 11:59 PM•Multiple submissions allowed
+TSIS (8%)
+[... the full assignment text from Teams, pasted unchanged: see ai-evidence.md, Exchange 2 ...]
+Reference materials
+у тебя есть доступ к компу и гитхабу
+ты должен сам все сделать и уже вернуться ко мне с ссылкой на PR и сайт
+дизайн мы уже придумали, делай разработку
+
+скажи кстати какого форматы фотки нужны в часть галереи
 ```
+
+Context the assistant had with this prompt: the approved Berlin design canvas (`Berlin.dc.html`, with
+all my texts), the TSIS README and checker from the zip, and my report §2–§4 (requirements, privacy
+decisions, design) written before any code. Follow-up in the same turn: "делай максимально просто …
+чтобы код был максимально чистым и простым … пусть будет readable".
 
 ### 5.2 Clean-up of the generated code
 
@@ -276,11 +292,11 @@ looked.
 
 | Looked for | What I found and removed |
 | --- | --- |
-| Unused code | |
-| Placeholder text | |
-| Fabricated claims | |
-| Exposed secrets | |
-| Unnecessary packages | |
+| Unused code | Read every file; `site/.gitkeep` left over from the template removed; `aria-live` on the three field-error paragraphs removed (focus already moves there, errors were announced twice); the unused `maxlength="120"` on the name field removed (the code limit is 80) |
+| Placeholder text | Searched for "Lorem", "John Doe", "[", "TODO", "+ PHOTO", "[public e-mail]": the design canvas placeholders "+ PHOTO" and "[Caption · place · year]" were not carried over; the empty gallery frames stay until my photos arrive and the line "Photos are being added." disappears automatically when all 9 are filled |
+| Fabricated claims | Every card and lineup role compared with my CV; the review agent flagged the lineup wording (finding #2), which I check myself before launch (§9.1 known limitations) |
+| Exposed secrets | `grep -riE "key|token|secret|password"` in `site/`: none; no `.env`; the checker's W2 key scan passes |
+| Unnecessary packages | None: no `package.json`, no `node_modules`, no framework or library on the site; Playwright and axe-core are used only by the test script on the developer machine and are not in `site/` |
 
 ---
 
@@ -293,23 +309,29 @@ first four each at least once. Use the columns of your three languages.
 
 | Element | Kind | Kazakh | Russian | English |
 | --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| Menu: projects | navigation | Жобалар мен марапаттар | Проекты и награды | Projects & Awards |
+| Menu: contact | navigation | Байланыс | Контакты | Contact |
+| Skip link | navigation | Мазмұнға өту | Перейти к содержимому | Skip to content |
+| Footer link | navigation | Құпиялылық және сайт қалай жасалды | Конфиденциальность и как сделан сайт | Privacy & how this site was made |
+| Form button | button | Поштада ашу | Открыть в почте | Open in my mail app |
+| Ticker button | button | Тоқтату / Қосу | Пауза / Пуск | Pause / Play |
+| Empty name | validation | Атыңызды жазыңыз. | Введите ваше имя. | Please enter your name. |
+| Wrong e-mail | validation | Дұрыс e-mail жазыңыз, мысалы name@example.com. | Введите корректный e-mail, например name@example.com. | Enter a valid e-mail, for example name@example.com. |
+| Short message | validation | Хабарлама тым қысқа (кемінде 10 таңба). | Сообщение слишком короткое (минимум 10 символов). | The message is too short (at least 10 characters). |
+| Home page title | metadata | Нұрасыл Ғалым — ҚБТУ студенті, жобалар және байланыс | Нурасыл Галым — студент КБТУ, проекты и контакты | Nurassyl Galym — student, builder, KBTU |
+| Meta description | metadata | Нұрасыл Ғалым Алматыдағы ҚБТУ-да ақпараттық жүйелерді оқиды. … | Нурасыл Галым изучает информационные системы в КБТУ, Алматы. … | Nurassyl Galym studies information systems at KBTU in Almaty. … |
+| Introduction | content | Алматыдағы ҚБТУ-да ақпараттық жүйелерді оқимын. … | Изучаю информационные системы в КБТУ, в Алматы. … | I study information systems at KBTU in Almaty. … |
+| Motto sticker | content | Үлкен күш — үлкен жауапкершілік / күш, ықпал, әдеп | С большой силой приходит большая ответственность / сила, влияние, этика | With great power comes great responsibility / strength, influence, ethics |
+| 404 heading | content | Бет табылмады | Страница не найдена | Page not found |
 
 ### 6.2 Review and encoding
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | |
-| How the switch keeps the visitor on the same page | |
-| `lang` attribute per language | |
-| UTF-8 and Kazakh letters checked on the deployed site | |
+| How I reviewed the translations (and which tools assisted) | Claude (claude-opus-5-5) drafted all three files from my English and Russian texts; I read `lang/kk.js` and `lang/ru.js` line by line against `lang/en.js` before launch. `tools/check-i18n.js` proves the three files have the same 86 keys, no empty value, and that every `data-i18n` key in the pages exists |
+| How the switch keeps the visitor on the same page | `i18n.js` rewrites each KK / RU / EN link to `location.pathname + "?lang=xx" + location.hash`, so `privacy.html#…` stays `privacy.html#…`; the hash is updated on `hashchange`; tests T-02, T-03 |
+| `lang` attribute per language | `<html lang="kk">`, `<html lang="ru">`, `<html lang="en">` set on every page by `i18n.js` (English in the static HTML); each switch link also has `lang` and `hreflang` |
+| UTF-8 and Kazakh letters checked on the deployed site | `<meta charset="utf-8">` on every page; files saved as UTF-8; Kazakh letters ә ғ қ ң ө ұ ү һ і render in Rubik and IBM Plex Mono (font coverage checked with fontTools); on the public URL: see §9.2 |
 
 ---
 
@@ -321,12 +343,15 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
-| AC-01 | | | |
-| AC-02 | | | |
-| AC-03 | | | |
-| AC-04 | | | |
-| AC-05 | | | |
-| AC-06 | | | |
+| AC-01 | FR-01, NFR-01 | T-07 | PASS |
+| AC-02 | FR-06, FR-08 | T-02, T-03, T-04 | PASS |
+| AC-03 | NFR-01, FR-10 | T-05, T-06, T-21 | PASS |
+| AC-04 | FR-03 | T-08 | PASS |
+| AC-05 | FR-05, NFR-02 | T-09, T-10 | PASS |
+| AC-06 | FR-05 | T-11, T-20 | PASS |
+| AC-07 | FR-10, NFR-02, NFR-03 | T-13, T-12 | PASS |
+| AC-08 | FR-07, FR-06 | T-19 | PASS |
+| AC-09 | FR-09 | T-15, T-20 | PASS |
 
 ### 7.2 Executed tests
 
@@ -334,20 +359,33 @@ At least 12. **Category:** navigation, language switching, responsive layout, li
 accessibility, browser compatibility, error handling, deployed-site: all nine at least once.
 **Result:** `PASS` or `FAIL`, as observed.
 
+All tests are automated in `site/tools/e2e-tests.js` (Playwright + axe-core) and were run with
+`node tools/e2e-tests.js`. The first run on the unchanged first output gave **16/18 PASS**: T-11 and
+T-12 failed (see §8.3 and ai-evidence Exchanges 4–5). The table shows the run after the corrections.
+
 | ID | Category | Steps | Expected | Observed | Result | Environment |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | | | | | | |
-| T-02 | | | | | | |
-| T-03 | | | | | | |
-| T-04 | | | | | | |
-| T-05 | | | | | | |
-| T-06 | | | | | | |
-| T-07 | | | | | | |
-| T-08 | | | | | | |
-| T-09 | | | | | | |
-| T-10 | | | | | | |
-| T-11 | | | | | | |
-| T-12 | | | | | | |
+| T-01 | navigation | Click Lineup, Projects, Gallery, Contact in the top bar | Each section scrolls to the top | 4/4 sections at top (< 5 px) | PASS | local, Chromium 158, 1440×900 |
+| T-02 | language switching | Open privacy.html?lang=en, click KK | Same page, lang="kk", Kazakh title | /privacy.html?lang=kk, lang="kk", "Құпиялылық және сайт қалай жасалды — Нұрасыл Ғалым" | PASS | local, Chromium 158 |
+| T-03 | language switching | Open index.html#projects, click RU | Link keeps #projects, heading in Russian | href /index.html?lang=ru#projects, "Проекты и награды" | PASS | local, Chromium 158 |
+| T-04 | language switching | Choose kk, then open privacy.html with no ?lang | Opens in Kazakh | lang="kk" | PASS | local, Chromium 158 |
+| T-05 | responsive layout | iPhone 13 (390 px): index, privacy, 404 in kk/ru/en | No sideways scroll; 4 nav links on screen | 9/9 pages fit; 4/4 links visible | PASS | local, Chromium 158, iPhone 13 profile |
+| T-06 | responsive layout | 320 px and 1920 px, index in kk/ru/en | No sideways scroll | fits at both widths | PASS | local, Chromium 158 |
+| T-07 | responsive layout | 1440×900, index in kk/ru/en | Name, intro, sticker above the fold | all three inside 900 px | PASS | local, Chromium 158 |
+| T-08 | navigation | Read the 6 project cards in kk/ru/en | 6 cards, 4 filled parts each | 6 × 4 filled in all languages | PASS | local, Chromium 158 |
+| T-09 | forms | Kazakh page, submit the empty form | Kazakh error, focus on Name, no mail app | "Атыңызды жазыңыз.", focus #name | PASS | local, Chromium 158 |
+| T-10 | forms | Russian page: e-mail "not-an-email", message of 1001 characters | Two Russian errors | "Введите корректный e-mail…" / "Сообщение слишком длинное…" | PASS | local, Chromium 158 |
+| T-11 | forms | Valid name, e-mail, message; submit | mailto: to my address with subject and body; confirmation | mailto:nurassylg123@gmail.com?subject=Message%20from%20your%20website&…; status shown (FAIL on the first output: URL not observable) | PASS | local, Chromium 158 |
+| T-12 | accessibility | axe-core 4.14.1 on 3 pages × 3 languages | 0 serious/critical | 0 violations of any level (first output: 9 × serious label-content-name-mismatch) | PASS | local, Chromium 158 |
+| T-13 | accessibility | Keyboard only: Tab from the top to the submit button | Skip link first, visible focus | skip link first; 13 stops with outline; submit reached | PASS | local, Chromium 158 |
+| T-14 | links | Request every internal href/src of index and privacy | 200; externals only GitHub, mailto, Google Fonts | 15 internal URLs → 200 | PASS | local, Chromium 158 |
+| T-15 | error handling | Choose ru, open /no/such/page | HTTP 404, Russian 404 page, link home | 404, "Страница не найдена", /index.html | PASS | local server imitating .htaccess |
+| T-16 | error handling | Gallery entry with a missing file | Frame with a text, no broken-image icon | "This photo could not be loaded." | PASS | local, Chromium 158 |
+| T-17 | browser compatibility | JavaScript disabled, open index | English fallback, form hidden, links usable | "Projects & Awards", lang="en", form hidden | PASS | local, Chromium 158, JS off |
+| T-18 | accessibility | prefers-reduced-motion; then click Pause on privacy.html (ru) | Ticker stops in both cases | animation none; paused, label "Пуск" | PASS | local, Chromium 158 |
+| T-19 | navigation | Footer Privacy link from index in kk/ru/en | privacy.html in the same language | three headings in kk, ru, en | PASS | local, Chromium 158 |
+| T-20 | forms | Kazakh text in the form; then 404 → home link | Kazakh survives encoding; home in kk | subject and body intact; home in "kk" | PASS | local, Chromium 158 |
+| T-21 | browser compatibility | iPhone 13 and Pixel 7 profiles: layout + switch | Fits; switch works | both OK (engine is Chromium only) | PASS | local, Chromium 158 |
 
 ### 7.3 Automated checks
 
@@ -355,10 +393,32 @@ The tool, what it checked, and its real output or score.
 
 | Tool | What it checked | Result |
 | --- | --- | --- |
-| | | |
+| Playwright e2e (`site/tools/e2e-tests.js`) | 21 tests above | 21/21 PASS (first output: 16/18) |
+| axe-core 4.14.1 (inside T-12) | WCAG rules on 3 pages × 3 languages | 0 violations (first output: 9 serious) |
+| html-validate 10 (recommended rules) | HTML of index, privacy, 404 | first run 3 errors (`doctype-style`: lowercase doctype), fixed; second run 0 problems |
+| Lighthouse 13 (mobile and desktop presets), index.html?lang=kk, local | performance, accessibility, best practices, SEO | mobile 100 / 100 / 96 / 100; desktop 100 / 100 / 96 / 100 |
+| `tools/check-i18n.js` | same keys in kk, ru, en; no empty texts; page keys exist | OK: 86 keys |
 
 ```text
-(paste here)
+$ node tools/check-i18n.js
+OK: 86 keys in kk, ru, en; all page keys exist
+
+$ npx html-validate index.html privacy.html 404.html      (first run)
+index.html    1:1  error  DOCTYPE should be uppercase  doctype-style
+privacy.html  1:1  error  DOCTYPE should be uppercase  doctype-style
+404.html      1:1  error  DOCTYPE should be uppercase  doctype-style
+✖ 3 problems (3 errors, 0 warnings)
+$ npx html-validate index.html privacy.html 404.html      (after the fix)
+(no output, exit code 0)
+
+$ npx lighthouse http://localhost:8765/index.html?lang=kk
+mobile  Performance 100 | Accessibility 100 | Best Practices 96 | SEO 100
+desktop Performance 100 | Accessibility 100 | Best Practices 96 | SEO 100
+Best Practices 96: errors-in-console — the test machine cannot reach Google Fonts, so the font
+requests failed; total page weight 48 KiB, LCP 1.4 s (mobile)
+
+$ node tools/e2e-tests.js
+21/21 PASS   (local server, Chromium 158.0.8127.107)
 ```
 
 ### 7.4 Manual user test
@@ -373,12 +433,12 @@ With at least one other person. Their role, not their name.
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | | |
-| Input validation | | |
-| Secret handling | | |
-| Authentication (`none`, or the threat model) | | |
-| Graceful failure | | |
-| Backup of source files | | |
+| HTTPS | done in `.htaccess`; certificate on the host at CP5 | `.htaccess`: redirect HTTP → HTTPS (checks `HTTPS` and `X-Forwarded-Proto`), HSTS header; checked on the public URL in §9.2 |
+| Input validation | done | `main.js` `validate()`: name 1–80 chars, e-mail pattern, message 10–1000 chars, errors per field in the visitor's language (T-09, T-10, T-20); the values are only URL-encoded into a `mailto:`, never inserted as HTML |
+| Secret handling | no secrets exist | no server code, no keys, no `.env`; checker W2 passes; hosting and GitHub passwords are only in my password manager |
+| Authentication (`none`, or the threat model) | none | the site is public and read-only, nothing private is behind it; no login means nothing to attack there |
+| Graceful failure | done | broken photo → labelled frame (T-16); unknown URL → 404 page (T-15); JavaScript off → English text, form hidden, mail/GitHub links still work (T-17); localStorage blocked → language still works, just not remembered (`try/catch` in `i18n.js`) |
+| Backup of source files | done | the whole source is in Git on GitHub (`tsis-01` branch + tag); InfinityFree holds only a copy |
 
 ---
 
@@ -390,10 +450,10 @@ What the assistant received, instead of a vague prompt.
 
 | Context | How I gave it |
 | --- | --- |
-| Requirements | |
-| Repository map | |
-| Constraints | |
-| Relevant files | |
+| Requirements | report.md §2–§3 were written first; the review agent got the path to §2.2–§2.3 and the IDs FR-01..FR-10, NFR-01..NFR-07, AC-01..AC-09; the testing prompt (Exchange 3) listed every AC |
+| Repository map | the TSIS README §3 folder tree; the review prompt listed every file to read; `site/README.md` documents the structure for later prompts |
+| Constraints | InfinityFree static hosting (no Node, PHP mail() off), no frameworks/build step, three languages, privacy rules, "maximally simple and readable" code — stated in each prompt and in `site/AGENTS.md` |
+| Relevant files | the approved design file `Berlin.dc.html`; for debugging and refactoring only the failing test output and the exact snippet (Exchanges 4–5), so the answer stayed focused |
 
 ### 8.2 The agentic review
 
@@ -401,8 +461,22 @@ The prompt you sent the reviewing agent, exactly. It reviews the code against yo
 security, accessibility and maintainability.
 
 ```text
-(paste here)
+You are a code reviewer. Review the personal website in /home/claude/repo/tsis-01/site/ (read-only: do not modify any file). Read: index.html, privacy.html, 404.html, .htaccess, assets/css/style.css, assets/js/i18n.js, assets/js/main.js, assets/js/gallery.js, lang/en.js (kk.js and ru.js have the same keys), AGENTS.md. The requirements and acceptance criteria are in /home/claude/repo/tsis-01/report.md §2.2–§2.3 (FR-01..FR-10, NFR-01..NFR-07, AC-01..AC-09).
+
+Review the code against:
+1. the requirements (FR/NFR/AC): anything not met or only partly met;
+2. security (NFR-05: HTTPS, headers/CSP in .htaccess, DOM injection, mailto handling, third-party requests);
+3. accessibility (NFR-02/NFR-03: semantics, labels, focus, contrast, motion, language attributes);
+4. maintainability (NFR-07: separation of texts from markup, duplication, readability — the owner wants the code "maximally simple and readable").
+Also flag any invented or unverifiable claim in the visible texts (false-claims risk) and any privacy risk (NFR-04).
+
+Constraints: static hosting on InfinityFree (Apache, .htaccess, no Node, PHP mail() disabled), no frameworks, no build step, three languages kk/ru/en.
+
+Output: at most 10 findings, most important first, each as: `#n [area] file:line — problem — concrete fix — severity (high/medium/low)`. Only report what you verified in the files; say "verified" or "unsure" per finding. Then one short paragraph on what is already good. Maximum 500 words.
 ```
+
+The full response is in `ai-evidence.md`, Exchange 6. I checked each finding in the files and in a
+browser before deciding.
 
 ### 8.3 Suggestions and decisions
 
@@ -410,11 +484,16 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | # | Suggestion | Decision | Reason | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| 1 | Review #1: without JavaScript the form does a GET and puts the message in the URL and server logs | accepted | Verified: with JS off, submit went to `index.html?name=…`; that contradicts my privacy page | form has `hidden`, `main.js` shows it; T-17 checks the form is hidden without JS |
+| 2 | Review #3: the ticker moves forever; reduced-motion alone does not satisfy WCAG 2.2.2 | accepted | Correct: visitors without that setting could not stop it | Pause / Play button on every page (kk/ru/en); T-18 |
+| 3 | Review #7: add HSTS, Permissions-Policy, `form-action 'none'` | accepted | Cheap and correct for a site with no form submission | `.htaccess` headers; checked on the host in §9.2 |
+| 4 | Review #9 and #10: footer link under 44 px; name limits disagree; errors announced twice | accepted | Verified in CSS/HTML | `.footer a { min-height: 44px }`; `maxlength` and `aria-live` removed |
+| 5 | Debugging agent: start the logo's aria-label with "NG" (label-in-name) | corrected | The fix was right, but its claim that this axe rule is "experimental, so you must have turned it on" is wrong for axe 4.14.1 (not tagged experimental, runs by default) | T-12: 9 serious → 0; `axe.getRules(['experimental'])` does not list the rule |
+| 6 | Review #4: move gallery captions into lang files | corrected | Kept photos and their three captions together in `gallery.js` (easier to add a photo), but added the English fallback it asked for and a check | `local()` in `main.js`; `check-i18n.js` now fails if a photo lacks alt/caption in kk, ru or en |
+| 7 | Refactoring agent: open the mailto through `window.open(url, "_self")` and a `buildMailto()` function | accepted | Same behaviour for visitors, and the URL becomes testable | T-11 FAIL → PASS |
+| 8 | Review #6: self-host the fonts instead of Google Fonts | rejected | The visitor's request to Google is disclosed on the privacy page; self-hosting adds binary font files for a small gain; decision 4 in §4.4 | privacy page text "The fonts come from Google Fonts…" |
+| 9 | Review #8: remove the repeated header/footer markup in the three pages | rejected | Without a build step the only way is JavaScript templating, which would hide the navigation when JS is off; three short static pages are simpler to read | design decision 3 in §4.4; T-17 needs static navigation |
+| 10 | Review #5: render only filled gallery frames | rejected | The 9-frame wall is the approved design; my photos are added before launch, then the "being added" line disappears | `gallery.js`; FR-04 |
 
 ---
 
