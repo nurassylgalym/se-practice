@@ -1,0 +1,60 @@
+# week-12/submission.yml — your declaration for this lab.
+#
+# Facts only. Every explanation goes in lab-report.md; nothing here repeats prose.
+# Fill every value. Check it before you push:
+#
+#     python tests/validate_submission.py
+#
+# The validator checks shape, never quality. A green run is the floor, not the grade.
+# If you cannot run Python, fill the file by hand against the comments — a malformed
+# file costs you nothing if the content is there.
+
+schema: 1
+week: "12"
+
+student:
+  name: Galym Nurassyl
+  student_id: 26B030025
+  github: nurassylgalym
+
+assistant:
+  tool: Claude
+  model: Claude Sonnet 5.5 (claude-sonnet-5-5)
+
+project:
+  starting_point: week-11
+  baseline_commit: 2a013ee
+  language: ts
+  lowcode_builder: Google Sheets
+  lowcode_plan: free (personal Google account)
+
+counts:
+  code_pass: 8
+  lowcode_pass: 8
+  lowcode_simulated: 0
+  claims_checked: 7
+
+decision:
+  recommended: code-based
+
+checker:
+  pass: 18
+  fail: 0
+  error: 0
+  commit: 99e17c6
+  known_fails: []
+
+review_findings:
+  - "T7: 13:00-14:00 is Available on both builds because the overlap test is start < booking end and end > booking start, so touching B2 at 14:00 is free"
+  - "SC2: a typed 1.5 minutes becomes a date (46143) in Google Sheets, so the sheet returns invalid_time with the message 'The booking must end by 24:00.' where the code build says 'Enter a duration from 1 to 120 minutes.'"
+  - "app/src/check/check.test.ts: my own test expected overlap for 11:00 + 120 min, but that slot is free; the test was wrong, rules.ts was right"
+  - "SC4: the sheet's room_blocked rule fails closed (anything but no in B5 is blocked), B5 also rejects other input through its dropdown"
+  - "package.json: npm audit finds 24 advisories in dev tooling and 0 with --omit=dev, so nothing vulnerable ships to the browser"
+
+honesty:
+  contract_before_build: "yes"
+  booking_rules_unchanged: "yes"
+  simulated_never_passed: "yes"
+  only_own_systems_tested: "yes"
+  outputs_unedited: "yes"
+  ai_usage_disclosed: "yes"
