@@ -1,19 +1,8 @@
-// Page behaviour: the ticker pause button (every page), the gallery and the contact form (home page).
+// Home page behaviour: the gallery and the contact form.
 // Needs i18n.js first (window.i18n).
 (function () {
   const { lang, t } = window.i18n;
   const EMAIL = "nurassylg123@gmail.com";
-
-  // ---------- Ticker: a Pause / Play button (moving text must be stoppable) ----------
-  function setupTicker() {
-    const ticker = document.querySelector(".ticker");
-    const button = document.querySelector(".ticker__toggle");
-    if (!ticker || !button) return;
-    button.addEventListener("click", () => {
-      const paused = ticker.classList.toggle("ticker--paused");
-      button.textContent = t(paused ? "ui.play" : "ui.pause");
-    });
-  }
 
   // A text in the current language, or the English one if it is missing.
   const local = (texts) => texts?.[lang] || texts?.en || "";
@@ -63,9 +52,6 @@
       }
       grid.append(figure);
     });
-
-    const allAdded = photos.length > 0 && photos.every((p) => p.src);
-    document.getElementById("gallery-pending").hidden = allAdded;
   }
 
   // ---------- Contact form ----------
@@ -136,7 +122,6 @@
     });
   }
 
-  setupTicker();
   renderGallery();
   setupForm();
 })();
