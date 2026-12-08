@@ -115,7 +115,7 @@ At least one criterion per story, in Given / When / Then:
 | Accessibility pass (skip link, focus, contrast, reduced motion) | US-06, NFR-02, NFR-03 | must | 2 | done |
 | Tests, automated checks, agentic review and its corrections | NFR-02, NFR-05, NFR-07 | must | 2 | done |
 | Gallery with my own photos (EXIF removed) | FR-04, NFR-04, NFR-06 | should | 3 | waiting for my photos |
-| Deployment on InfinityFree with HTTPS and security headers | NFR-05 | must | 3 | to do |
+| Deployment on InfinityFree with HTTPS and security headers | NFR-05 | must | 3 | done |
 | Extra language (Turkish) | — | could | later | not planned |
 
 ### 2.5 Checkpoints
@@ -129,7 +129,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP2 Design | 2026-12-08 | 3d55509, 15efacb | — | Sitemap, desktop and mobile wireframes (SVG), sequence diagram of the language switch and component diagram (PlantUML), architecture, 4 design decisions, licences; fonts changed to ones with all Kazakh letters |
 | CP3 Prototype | 2026-12-08 | 4f74af6 | Teacher (Teams, 7 Dec): is a portfolio design OK as a personal site? — "Example you provided is okay" | First AI output committed unchanged: 3 pages, CSS, i18n engine, kk/ru/en texts, contact form, README, AGENTS.md; §5 first prompt |
 | CP4 Quality | 2026-12-08 | 5b675bc .. 21f1fb2 | — | 21 executed tests (16/18 on the first output → 21/21), axe 0 violations, html-validate clean, Lighthouse 100/100/96/100; agentic review with 5 accepted, 2 corrected, 3 rejected; §6–§8 and ai-evidence.md with 6 exchanges |
-| CP5 Launch | | | | |
+| CP5 Launch | 2026-12-08 | 6957110 | — | Deployed to https://nurassyl-galym.infinityfreeapp.com (InfinityFree, HTTPS, headers working); deployed tests T-22–T-26; launch and language screenshots; §9 launch record, §9.3 known fails (L1, L11), reflection; release tag tsis-01-release |
 
 ---
 
@@ -344,14 +344,14 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
 | AC-01 | FR-01, NFR-01 | T-07 | PASS |
-| AC-02 | FR-06, FR-08 | T-02, T-03, T-04 | PASS |
-| AC-03 | NFR-01, FR-10 | T-05, T-06, T-21 | PASS |
+| AC-02 | FR-06, FR-08 | T-02, T-03, T-04, T-25 | PASS |
+| AC-03 | NFR-01, FR-10 | T-05, T-06, T-21, T-26 | PASS |
 | AC-04 | FR-03 | T-08 | PASS |
 | AC-05 | FR-05, NFR-02 | T-09, T-10 | PASS |
 | AC-06 | FR-05 | T-11, T-20 | PASS |
 | AC-07 | FR-10, NFR-02, NFR-03 | T-13, T-12 | PASS |
 | AC-08 | FR-07, FR-06 | T-19 | PASS |
-| AC-09 | FR-09 | T-15, T-20 | PASS |
+| AC-09 | FR-09 | T-15, T-20, T-23 | PASS |
 
 ### 7.2 Executed tests
 
@@ -361,7 +361,7 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 
 All tests are automated in `site/tools/e2e-tests.js` (Playwright + axe-core) and were run with
 `node tools/e2e-tests.js`. The first run on the unchanged first output gave **16/18 PASS**: T-11 and
-T-12 failed (see §8.3 and ai-evidence Exchanges 4–5). The table shows the run after the corrections.
+T-12 failed (see §8.3 and ai-evidence Exchanges 4–5). The table shows the run after the corrections. T-22–T-26 were run on the public URL after the launch, from my own browser (Chrome on Windows and the Claude desktop browser), with the checks written as JavaScript in the page.
 
 | ID | Category | Steps | Expected | Observed | Result | Environment |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -386,6 +386,11 @@ T-12 failed (see §8.3 and ai-evidence Exchanges 4–5). The table shows the run
 | T-19 | navigation | Footer Privacy link from index in kk/ru/en | privacy.html in the same language | three headings in kk, ru, en | PASS | local, Chromium 158 |
 | T-20 | forms | Kazakh text in the form; then 404 → home link | Kazakh survives encoding; home in kk | subject and body intact; home in "kk" | PASS | local, Chromium 158 |
 | T-21 | browser compatibility | iPhone 13 and Pixel 7 profiles: layout + switch | Fits; switch works | both OK (engine is Chromium only) | PASS | local, Chromium 158 |
+| T-22 | deployed-site | Open http://nurassyl-galym.infinityfreeapp.com/privacy.html | Ends on HTTPS, same page | https: /privacy.html | PASS | public URL, Chrome on Windows (my laptop) |
+| T-23 | deployed-site | Fetch every page and asset on the public URL; /no/such/page | 200 for each file; 404 for the missing page | 5 pages + 7 assets → 200; /no/such/page → 404 with the 404 page | PASS | public URL, Chrome on Windows |
+| T-24 | deployed-site | Read the response headers of /index.html | HSTS, CSP, nosniff, DENY, Referrer-Policy, Permissions-Policy present | all six present with the values of .htaccess | PASS | public URL, Chrome on Windows |
+| T-25 | deployed-site | ?lang=kk, ?lang=ru#projects, ?lang=en on the public URL; submit the empty form in kk | lang and title per language; Kazakh letters in the right fonts; Kazakh error | kk/ru/en lang + titles correct; document.fonts.check for ә қ in Rubik 900 and IBM Plex Mono = true; "Атыңызды жазыңыз." | PASS | public URL, Chrome on Windows, 1440 px |
+| T-26 | deployed-site | Public URL in a 375×812 phone viewport (ru); every nav link; console | No sideways scroll, links on screen, no console errors | width 375, no sideways scroll, 4/4 links, 0 console errors; nav links scroll to their sections on desktop | PASS | public URL, Claude desktop browser, mobile emulation |
 
 ### 7.3 Automated checks
 
@@ -433,7 +438,7 @@ With at least one other person. Their role, not their name.
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | done in `.htaccess`; certificate on the host at CP5 | `.htaccess`: redirect HTTP → HTTPS (checks `HTTPS` and `X-Forwarded-Proto`), HSTS header; checked on the public URL in §9.2 |
+| HTTPS | done | `.htaccess`: redirect HTTP → HTTPS (checks `HTTPS` and `X-Forwarded-Proto`), HSTS header; on the public URL http:// ends on https:// and the headers are present (T-22, T-24) |
 | Input validation | done | `main.js` `validate()`: name 1–80 chars, e-mail pattern, message 10–1000 chars, errors per field in the visitor's language (T-09, T-10, T-20); the values are only URL-encoded into a `mailto:`, never inserted as HTML |
 | Secret handling | no secrets exist | no server code, no keys, no `.env`; checker W2 passes; hosting and GitHub passwords are only in my password manager |
 | Authentication (`none`, or the threat model) | none | the site is public and read-only, nothing private is behind it; no login means nothing to attack there |
@@ -503,12 +508,12 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | | |
 | --- | --- |
-| Public URL (https://…) | |
-| Final commit | |
-| Release tag | |
-| Launch date | |
-| Hosting limitations | |
-| Known limitations | |
+| Public URL (https://…) | https://nurassyl-galym.infinityfreeapp.com |
+| Final commit | 21f1fb2 (the site files in `htdocs/` are exactly `tsis-01/site/` of this commit, without `tools/`, `README.md`, `AGENTS.md`) |
+| Release tag | tsis-01-release |
+| Launch date | 2026-12-08 |
+| Hosting limitations | InfinityFree free plan: a JavaScript anti-bot check on the first visit (adds `?i=1` to the address), so command-line tools like curl get no page; no server e-mail (the form uses `mailto:`); new subdomains can take up to 72 h to resolve everywhere |
+| Known limitations | Gallery photos not added yet (9 empty frames, "Photos are being added."); automated tests ran in Chromium only; fonts come from Google; the user test with another person is still to do (§7.4) |
 
 ### 9.2 Checks on the deployed site
 
@@ -516,11 +521,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | Check | Result | Note |
 | --- | --- | --- |
-| Every language | | |
-| Every navigation path | | |
-| Every asset (images, fonts, styles) | | |
-| Every form | | |
-| Mobile layout | | |
+| Every language | PASS | kk, ru, en on the public URL: `<html lang>`, titles and texts switch, the switch keeps the page and #hash (T-25); screenshots `evidence/lang-kk.jpg`, `lang-ru.jpg`, `lang-en.jpg` |
+| Every navigation path | PASS | 4 menu anchors scroll to their sections, privacy link, 404 → home, http → https (T-22, T-26) |
+| Every asset (images, fonts, styles) | PASS | CSS, 4 JS files, 3 language files → 200; Google Fonts load (Kazakh letters checked); no images yet (T-23, T-25) |
+| Every form | PASS | the contact form shows the Kazakh error on empty submit on the public URL; the mailto step was tested locally (T-11, T-20) because opening a mail app cannot be checked in the browser tools |
+| Mobile layout | PASS | 375×812 on the public URL: no sideways scroll, menu wraps to two rows (T-26); `evidence/launch-mobile.jpg` |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
 
@@ -528,7 +533,8 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| L1 | My Claude plan is paid (I had it before the course; nothing was bought for this TSIS), so section 1 cannot say "free". Reported honestly instead of hiding it |
+| L11 | The manual user test with another person (§7.4) is not done yet; I will run it with a classmate and add the row before the defence | |
 
 ---
 
@@ -542,3 +548,16 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      lang/kk.json, ru.json and en.json made ..." -->
 
 <!-- Write your reflection below this line -->
+
+When I started, I thought the hard part would be the code. It wasn't. The site is three HTML pages, one CSS file and a bit of JavaScript, and the first version worked almost right away. The hard part was everything around it: deciding what I'm actually willing to put on a public page, making three languages say the same thing, and proving the site works.
+
+The first big change happened before any code. In the design we picked, the fonts looked great, but when I checked the font files, JetBrains Mono and Rubik Mono One simply don't have ә, ғ, қ, ң, ұ, һ. A Kazakh page would mix two fonts in one word. So the body text moved to IBM Plex Mono, and Kazakh headings use Rubik Black. It's a small thing, but nobody would have noticed it from the English version, and the Kazakh one is the version that matters most to me.
+
+The second change came from the tests. The first output passed 16 of 18. The axe check found that my "NG." logo had a label that didn't contain "NG", so voice-control users couldn't say "click NG". The mailto test failed because the code set location.href, which a test can't see. Both fixes were tiny once I understood the problem. The review agent found the most serious bug: with JavaScript off, the form sent my visitor's message straight into the URL, which means into the server logs. My privacy page said the site sends nothing to a server, so the page was lying in that case. I reproduced it and now the form only appears when JavaScript works. I also learned not to trust the AI blindly in the other direction: the debugging answer said the axe rule was experimental, and that was simply wrong for the version I used.
+
+What I verified myself: every fact on the page, the three translations, the language switch on the public URL, the 404 page, the headers and HTTPS on InfinityFree. I checked the site at phone width on the live address, not only locally.
+
+What's still not good enough. The gallery has no photos yet; nine striped frames look like the design but not like a portfolio. The tests run in Chromium only, so Firefox and Safari are checked by hand at most. Google Fonts means every visitor's browser talks to Google, which I disclosed but don't love. And I used a paid Claude plan instead of free tokens. I had it before the course and bought nothing for this, but it's still not what the brief asked, so I report it as a fail instead of hiding it.
+
+The next improvement is obvious: my own photos with captions in three languages, with location data stripped. After that I'd self-host the fonts and run the tests in more browsers. And I'd write the Kazakh text first next time, not translate into it.
+
