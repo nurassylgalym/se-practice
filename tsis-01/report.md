@@ -129,7 +129,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP2 Design | 2026-12-08 | 3d55509, 15efacb | — | Sitemap, desktop and mobile wireframes (SVG), sequence diagram of the language switch and component diagram (PlantUML), architecture, 4 design decisions, licences; fonts changed to ones with all Kazakh letters |
 | CP3 Prototype | 2026-12-08 | 4f74af6 | Teacher (Teams, 7 Dec): is a portfolio design OK as a personal site? — "Example you provided is okay" | First AI output committed unchanged: 3 pages, CSS, i18n engine, kk/ru/en texts, contact form, README, AGENTS.md; §5 first prompt |
 | CP4 Quality | 2026-12-08 | 5b675bc .. 21f1fb2 | — | 21 executed tests (16/18 on the first output → 21/21), axe 0 violations, html-validate clean, Lighthouse 100/100/96/100; agentic review with 5 accepted, 2 corrected, 3 rejected; §6–§8 and ai-evidence.md with 6 exchanges |
-| CP5 Launch | 2026-12-08 | 6957110 | — | Deployed to https://nurassyl-galym.infinityfreeapp.com (InfinityFree, HTTPS, headers working); deployed tests T-22–T-26; launch and language screenshots; §9 launch record, §9.3 known fails (L1, L11), reflection; release tag tsis-01-release |
+| CP5 Launch | 2026-12-08 | 6957110 | — | Deployed to https://nurassyl-galym.infinityfreeapp.com (InfinityFree, HTTPS, headers working); deployed tests T-22–T-26; launch and language screenshots; §9 launch record, §9.3 known fails, reflection; then the user test (§7.4) and its fixes in f50d681 .. 9d11445 (NG logo, Info/Contacts, Latin VDU/KBTU, better kk/ru, always-moving ticker, favicon), redeployed; release tag tsis-01-release |
 
 ---
 
@@ -202,7 +202,7 @@ needed for any of this. The e-mail is one I control and can replace if it attrac
 ```text
 /                       index.html  (one long page, anchors)
 ├── #top                hero: name, introduction, motto sticker, spoken languages
-├── #lineup             roles (study, work, leadership)
+├── #info               roles (study, work, leadership); was #lineup until the user test
 ├── #projects           Projects & Awards: 6 cards
 ├── #gallery            9 photographs with captions
 └── #contact            "door policy" text, contact form, GitHub, e-mail
@@ -293,7 +293,7 @@ looked.
 | Looked for | What I found and removed |
 | --- | --- |
 | Unused code | Read every file; `site/.gitkeep` left over from the template removed; `aria-live` on the three field-error paragraphs removed (focus already moves there, errors were announced twice); the unused `maxlength="120"` on the name field removed (the code limit is 80) |
-| Placeholder text | Searched for "Lorem", "John Doe", "[", "TODO", "+ PHOTO", "[public e-mail]": the design canvas placeholders "+ PHOTO" and "[Caption · place · year]" were not carried over; the empty gallery frames stay until my photos arrive and the line "Photos are being added." disappears automatically when all 9 are filled |
+| Placeholder text | Searched for "Lorem", "John Doe", "[", "TODO", "+ PHOTO", "[public e-mail]": the design canvas placeholders "+ PHOTO" and "[Caption · place · year]" were not carried over; the empty gallery frames stay until my photos arrive; the line "Photos are being added." was removed after the user test |
 | Fabricated claims | Every card and lineup role compared with my CV; the review agent flagged the lineup wording (finding #2), which I check myself before launch (§9.1 known limitations) |
 | Exposed secrets | `grep -riE "key|token|secret|password"` in `site/`: none; no `.env`; the checker's W2 key scan passes |
 | Unnecessary packages | None: no `package.json`, no `node_modules`, no framework or library on the site; Playwright and axe-core are used only by the test script on the developer machine and are not in `site/` |
@@ -310,11 +310,11 @@ first four each at least once. Use the columns of your three languages.
 | Element | Kind | Kazakh | Russian | English |
 | --- | --- | --- | --- | --- |
 | Menu: projects | navigation | Жобалар мен марапаттар | Проекты и награды | Projects & Awards |
-| Menu: contact | navigation | Байланыс | Контакты | Contact |
+| Menu: contacts | navigation | Байланыс | Контакты | Contacts |
+| Menu: info | navigation | Ақпарат | Инфо | Info |
 | Skip link | navigation | Мазмұнға өту | Перейти к содержимому | Skip to content |
 | Footer link | navigation | Құпиялылық және сайт қалай жасалды | Конфиденциальность и как сделан сайт | Privacy & how this site was made |
 | Form button | button | Поштада ашу | Открыть в почте | Open in my mail app |
-| Ticker button | button | Тоқтату / Қосу | Пауза / Пуск | Pause / Play |
 | Empty name | validation | Атыңызды жазыңыз. | Введите ваше имя. | Please enter your name. |
 | Wrong e-mail | validation | Дұрыс e-mail жазыңыз, мысалы name@example.com. | Введите корректный e-mail, например name@example.com. | Enter a valid e-mail, for example name@example.com. |
 | Short message | validation | Хабарлама тым қысқа (кемінде 10 таңба). | Сообщение слишком короткое (минимум 10 символов). | The message is too short (at least 10 characters). |
@@ -328,7 +328,7 @@ first four each at least once. Use the columns of your three languages.
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | Claude (claude-opus-5-5) drafted all three files from my English and Russian texts; I read `lang/kk.js` and `lang/ru.js` line by line against `lang/en.js` before launch. `tools/check-i18n.js` proves the three files have the same 86 keys, no empty value, and that every `data-i18n` key in the pages exists |
+| How I reviewed the translations (and which tools assisted) | Claude (claude-opus-5-5) drafted all three files from my English and Russian texts; I read `lang/kk.js` and `lang/ru.js` line by line against `lang/en.js` before launch. `tools/check-i18n.js` proves the three files have the same 83 keys, no empty value, and that every `data-i18n` key in the pages exists |
 | How the switch keeps the visitor on the same page | `i18n.js` rewrites each KK / RU / EN link to `location.pathname + "?lang=xx" + location.hash`, so `privacy.html#…` stays `privacy.html#…`; the hash is updated on `hashchange`; tests T-02, T-03 |
 | `lang` attribute per language | `<html lang="kk">`, `<html lang="ru">`, `<html lang="en">` set on every page by `i18n.js` (English in the static HTML); each switch link also has `lang` and `hreflang` |
 | UTF-8 and Kazakh letters checked on the deployed site | `<meta charset="utf-8">` on every page; files saved as UTF-8; Kazakh letters ә ғ қ ң ө ұ ү һ і render in Rubik and IBM Plex Mono (font coverage checked with fontTools); on the public URL: see §9.2 |
@@ -382,7 +382,7 @@ T-12 failed (see §8.3 and ai-evidence Exchanges 4–5). The table shows the run
 | T-15 | error handling | Choose ru, open /no/such/page | HTTP 404, Russian 404 page, link home | 404, "Страница не найдена", /index.html | PASS | local server imitating .htaccess |
 | T-16 | error handling | Gallery entry with a missing file | Frame with a text, no broken-image icon | "This photo could not be loaded." | PASS | local, Chromium 158 |
 | T-17 | browser compatibility | JavaScript disabled, open index | English fallback, form hidden, links usable | "Projects & Awards", lang="en", form hidden | PASS | local, Chromium 158, JS off |
-| T-18 | accessibility | prefers-reduced-motion; then click Pause on privacy.html (ru) | Ticker stops in both cases | animation none; paused, label "Пуск" | PASS | local, Chromium 158 |
+| T-18 | accessibility | privacy.html (ru) with prefers-reduced-motion on | Ticker keeps moving slowly (90 s), is aria-hidden, has no button (owner's choice after the user test) | animation "ticker" 90s; aria-hidden; no button | PASS | local, Chromium 158 |
 | T-19 | navigation | Footer Privacy link from index in kk/ru/en | privacy.html in the same language | three headings in kk, ru, en | PASS | local, Chromium 158 |
 | T-20 | forms | Kazakh text in the form; then 404 → home link | Kazakh survives encoding; home in kk | subject and body intact; home in "kk" | PASS | local, Chromium 158 |
 | T-21 | browser compatibility | iPhone 13 and Pixel 7 profiles: layout + switch | Fits; switch works | both OK (engine is Chromium only) | PASS | local, Chromium 158 |
@@ -402,11 +402,11 @@ The tool, what it checked, and its real output or score.
 | axe-core 4.14.1 (inside T-12) | WCAG rules on 3 pages × 3 languages | 0 violations (first output: 9 serious) |
 | html-validate 10 (recommended rules) | HTML of index, privacy, 404 | first run 3 errors (`doctype-style`: lowercase doctype), fixed; second run 0 problems |
 | Lighthouse 13 (mobile and desktop presets), index.html?lang=kk, local | performance, accessibility, best practices, SEO | mobile 100 / 100 / 96 / 100; desktop 100 / 100 / 96 / 100 |
-| `tools/check-i18n.js` | same keys in kk, ru, en; no empty texts; page keys exist | OK: 86 keys |
+| `tools/check-i18n.js` | same keys in kk, ru, en; no empty texts; page keys exist | OK: 83 keys |
 
 ```text
 $ node tools/check-i18n.js
-OK: 86 keys in kk, ru, en; all page keys exist
+OK: 83 keys in kk, ru, en; all page keys exist
 
 $ npx html-validate index.html privacy.html 404.html      (first run)
 index.html    1:1  error  DOCTYPE should be uppercase  doctype-style
@@ -432,7 +432,7 @@ With at least one other person. Their role, not their name.
 
 | Tester (role) | What they tried | What they found | What I corrected |
 | --- | --- | --- | --- |
-| | | | |
+| A classmate (KBTU student) | Opened the public URL on a Windows laptop, read every section in English, Russian and Kazakh, used the menu, looked at the browser tab | The moving line at the top did not move at all; the Pause button next to it looked strange; "Lineup" and "Door policy" were unclear as section names; KBTU and VDU were written in Cyrillic in the ru/kk versions; some Russian and Kazakh phrases sounded like a translation; "Photos are being added." looked unfinished; the dot after "NG" in the logo; the site had no tab icon | Cause of the ticker: Windows "animation effects" off = `prefers-reduced-motion`, which my CSS used to stop it; now it always moves slowly (90 s) and the button is gone. "Lineup" → "Info", "Door policy" → "Contacts" (kk/ru translated); university names always Latin (VDU, KBTU); kk/ru texts rewritten more naturally; the "being added" line removed; "NG." → "NG"; favicon "NG" (yellow on black) added. Tests T-01, T-18 updated, 21/21 PASS; redeployed |
 
 ### 7.5 Security and dependability
 
@@ -490,7 +490,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | # | Suggestion | Decision | Reason | Evidence |
 | --- | --- | --- | --- | --- |
 | 1 | Review #1: without JavaScript the form does a GET and puts the message in the URL and server logs | accepted | Verified: with JS off, submit went to `index.html?name=…`; that contradicts my privacy page | form has `hidden`, `main.js` shows it; T-17 checks the form is hidden without JS |
-| 2 | Review #3: the ticker moves forever; reduced-motion alone does not satisfy WCAG 2.2.2 | accepted | Correct: visitors without that setting could not stop it | Pause / Play button on every page (kk/ru/en); T-18 |
+| 2 | Review #3: the ticker moves forever; reduced-motion alone does not satisfy WCAG 2.2.2 | rejected | I first added a Pause / Play button, but in the user test the ticker did not move at all on Windows with "animation effects" off (reduced motion) and the button looked like clutter. I decided: a slow (90 s) ticker that always moves, hidden from screen readers, no button. The WCAG 2.2.2 risk stays and is listed in §9.1 | T-18; `style.css` `.ticker__track` |
 | 3 | Review #7: add HSTS, Permissions-Policy, `form-action 'none'` | accepted | Cheap and correct for a site with no form submission | `.htaccess` headers; checked on the host in §9.2 |
 | 4 | Review #9 and #10: footer link under 44 px; name limits disagree; errors announced twice | accepted | Verified in CSS/HTML | `.footer a { min-height: 44px }`; `maxlength` and `aria-live` removed |
 | 5 | Debugging agent: start the logo's aria-label with "NG" (label-in-name) | corrected | The fix was right, but its claim that this axe rule is "experimental, so you must have turned it on" is wrong for axe 4.14.1 (not tagged experimental, runs by default) | T-12: 9 serious → 0; `axe.getRules(['experimental'])` does not list the rule |
@@ -498,7 +498,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | 7 | Refactoring agent: open the mailto through `window.open(url, "_self")` and a `buildMailto()` function | accepted | Same behaviour for visitors, and the URL becomes testable | T-11 FAIL → PASS |
 | 8 | Review #6: self-host the fonts instead of Google Fonts | rejected | The visitor's request to Google is disclosed on the privacy page; self-hosting adds binary font files for a small gain; decision 4 in §4.4 | privacy page text "The fonts come from Google Fonts…" |
 | 9 | Review #8: remove the repeated header/footer markup in the three pages | rejected | Without a build step the only way is JavaScript templating, which would hide the navigation when JS is off; three short static pages are simpler to read | design decision 3 in §4.4; T-17 needs static navigation |
-| 10 | Review #5: render only filled gallery frames | rejected | The 9-frame wall is the approved design; my photos are added before launch, then the "being added" line disappears | `gallery.js`; FR-04 |
+| 10 | Review #5: render only filled gallery frames | rejected | The 9-frame wall is the approved design; my photos are added after launch; the "being added" line was removed after the user test | `gallery.js`; FR-04 |
 
 ---
 
@@ -509,11 +509,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://nurassyl-galym.infinityfreeapp.com |
-| Final commit | 21f1fb2 (the site files in `htdocs/` are exactly `tsis-01/site/` of this commit, without `tools/`, `README.md`, `AGENTS.md`) |
+| Final commit | 9d11445 (the site files in `htdocs/` are exactly `tsis-01/site/` of this commit, without `tools/`, `README.md`, `AGENTS.md`) |
 | Release tag | tsis-01-release |
 | Launch date | 2026-12-08 |
 | Hosting limitations | InfinityFree free plan: a JavaScript anti-bot check on the first visit (adds `?i=1` to the address), so command-line tools like curl get no page; no server e-mail (the form uses `mailto:`); new subdomains can take up to 72 h to resolve everywhere |
-| Known limitations | Gallery photos not added yet (9 empty frames, "Photos are being added."); automated tests ran in Chromium only; fonts come from Google; the user test with another person is still to do (§7.4) |
+| Known limitations | Gallery photos not added yet (9 empty frames); the ticker always moves (no pause control: a WCAG 2.2.2 risk I accepted for the design); automated tests ran in Chromium only; fonts come from Google |
 
 ### 9.2 Checks on the deployed site
 
@@ -534,7 +534,6 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 | Check | Why it stays |
 | --- | --- |
 | L1 | My Claude plan is paid (I had it before the course; nothing was bought for this TSIS), so section 1 cannot say "free". Reported honestly instead of hiding it |
-| L11 | The manual user test with another person (§7.4) is not done yet; I will run it with a classmate and add the row before the defence | |
 
 ---
 
@@ -556,6 +555,8 @@ The first big change happened before any code. In the design we picked, the font
 The second change came from the tests. The first output passed 16 of 18. The axe check found that my "NG." logo had a label that didn't contain "NG", so voice-control users couldn't say "click NG". The mailto test failed because the code set location.href, which a test can't see. Both fixes were tiny once I understood the problem. The review agent found the most serious bug: with JavaScript off, the form sent my visitor's message straight into the URL, which means into the server logs. My privacy page said the site sends nothing to a server, so the page was lying in that case. I reproduced it and now the form only appears when JavaScript works. I also learned not to trust the AI blindly in the other direction: the debugging answer said the axe rule was experimental, and that was simply wrong for the version I used.
 
 What I verified myself: every fact on the page, the three translations, the language switch on the public URL, the 404 page, the headers and HTTPS on InfinityFree. I checked the site at phone width on the live address, not only locally.
+
+The user test was humbling. A classmate opened it on a Windows laptop and the moving line at the top just stood still. My own CSS stopped it, because Windows had animation effects off. They also didn't get what "Lineup" and "Door policy" meant, so they became Info and Contacts.
 
 What's still not good enough. The gallery has no photos yet; nine striped frames look like the design but not like a portfolio. The tests run in Chromium only, so Firefox and Safari are checked by hand at most. Google Fonts means every visitor's browser talks to Google, which I disclosed but don't love. And I used a paid Claude plan instead of free tokens. I had it before the course and bought nothing for this, but it's still not what the brief asked, so I report it as a fail instead of hiding it.
 
