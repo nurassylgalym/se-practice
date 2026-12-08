@@ -6,8 +6,8 @@ window.I18N.en = {
     privacy: { title: "Privacy & how this site was made — Nurassyl Galym", description: "What this website publishes, what it does not collect, and how it was made with AI." },
     notfound: { title: "404 — page not found — Nurassyl Galym", description: "This page does not exist on Nurassyl Galym's website." }
   },
-  ui: { skip: "Skip to content", navMain: "Main", navLang: "Language", home: "NG, Nurassyl Galym, home page", pause: "Pause", play: "Play" },
-  nav: { lineup: "Lineup", projects: "Projects & Awards", gallery: "Gallery", contact: "Contact" },
+  ui: { skip: "Skip to content", navMain: "Main", navLang: "Language", home: "NG, Nurassyl Galym, home page" },
+  nav: { info: "Info", projects: "Projects & Awards", gallery: "Gallery", contact: "Contacts" },
   ticker: "Nurassyl Galym ✕ Information Systems ✕ Kazakh / Russian ✕ English C1 ✕ Turkish A2 ✕ French A1 ✕ Astana → Kaunas → Almaty ✕ ",
   hero: {
     motto: "With great power comes great responsibility",
@@ -16,7 +16,7 @@ window.I18N.en = {
     langNative: "KK · RU native", langEn: "English C1", langTr: "Turkish A2", langFr: "French A1"
   },
   lineup: {
-    label: "Lineup · 2018 – now",
+    label: "Info · 2018 – now",
     r1: "VDU & KBTU Student", r2: "Amazon Dispatch", r3: "DevOps Engineer",
     r4: "Head of SITE Senate", r5: "Dispatch Developer", r6: "Perspective Engineer"
   },
@@ -29,9 +29,9 @@ window.I18N.en = {
     p5: { tag: "Project · 2023 – 2025", title: "Guide For Applicants", text: "Helps students from CIS countries apply to universities abroad. Founder, CEO and web designer." },
     p6: { tag: "Project · 2023 – now", title: "Horrors of Innocent", text: "A project for freedom of speech, rights and choice. Founder, CEO and back-end developer." }
   },
-  gallery: { title: "Gallery", count: "9 frames", pending: "Photos are being added.", broken: "This photo could not be loaded." },
+  gallery: { title: "Gallery", count: "9 frames", broken: "This photo could not be loaded." },
   contact: {
-    title: "Door policy",
+    title: "Contacts",
     text: "No phone number. No home address. E-mail or GitHub, that's it.",
     formTitle: "Write to me",
     name: "Your name", email: "Your e-mail", message: "Message",
