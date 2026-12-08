@@ -34,5 +34,16 @@ for (const page of ["index.html", "privacy.html", "404.html"]) {
   used.filter((k) => get(texts.en, k) === undefined).forEach((k) => { console.log(`${page}: unknown key ${k}`); problems++; });
 }
 
+// Every gallery photo needs alt and caption in all three languages.
+vm.runInNewContext(fs.readFileSync("assets/js/gallery.js", "utf8"), sandbox);
+(sandbox.window.GALLERY || []).forEach((photo, i) => {
+  if (!photo.src) return;
+  for (const field of ["alt", "caption"]) {
+    for (const code of ["kk", "ru", "en"]) {
+      if (!photo[field]?.[code]?.trim()) { console.log(`gallery photo ${i + 1}: no ${field}.${code}`); problems++; }
+    }
+  }
+});
+
 console.log(problems ? `${problems} problem(s)` : `OK: ${reference.length} keys in kk, ru, en; all page keys exist`);
 process.exit(problems ? 1 : 0);
