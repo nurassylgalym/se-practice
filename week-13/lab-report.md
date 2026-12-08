@@ -19,8 +19,8 @@ Write GitHub's real issue and pull request numbers (`#4`, not "Issue 1") whereve
 | Stack (language, framework, test runner) | TypeScript, React 18 + Vite 5, Vitest 3.2.4 |
 | Test command | `npm test` (runs `vitest run`) in `week-13/app` |
 | My GitHub username | nurassylgalym |
-| My reviewer's GitHub username (reviews my PR) | none yet: no classmate reviewer found by 8 Dec (see 7.1 and 9.3) |
-| The classmate whose PR I review (GitHub username) | none yet: no classmate PR to review (see 7.2) |
+| My reviewer's GitHub username (reviews my PR) | asoevmuhammadjon8-cpu |
+| The classmate whose PR I review (GitHub username) | asoevmuhammadjon8-cpu |
 | AI chat for Parts 7–8 (tool) | Claude (Cowork, Claude desktop app) |
 | Its exact model (with its version, or `not displayed`) | claude-opus-5-5 |
 
@@ -237,35 +237,38 @@ Screenshots: `week-13/evidence/before.png` and `week-13/evidence/after.png` on `
 
 | | |
 | --- | --- |
-| Reviewer (GitHub username) | none yet |
+| Reviewer (GitHub username) | asoevmuhammadjon8-cpu |
 
 Copy each comment as written. **Changed:** what you changed in reply, or `no` and why.
 
 | # | The reviewer's comment | My answer | Changed |
 | --- | --- | --- | --- |
-| 1 | - (no review on PR #21 yet) | - | - |
-| 2 | - | - | - |
+| 1 | (check.test.ts lines 73-74) These two `toContain` lines add nothing after the exact `toBe` on line 72, which already pins both numbers. On their own they would also be weak: `toContain('120')` passes for "1200" or "11:20", and `toContain('121')` passes for "1210". Either drop them, or make them word-bounded [...] e.g. `toMatch(/\b120 minutes\b/)` (the limit) and `toMatch(/^121 minutes\b/)` (what was typed). Not blocking. | Fair point, the exact `toBe` already pins both numbers. I kept them out of this PR so the merged commit stays the one you approved (7823527), and put the word-bounded version into the follow-up #24. | no - the merge is exactly the approved 7823527; moved to #24 |
+| 2 | (check.test.ts lines 76-77) C2 is the boundary, and the part that matters is that 120 minutes still ends at 13:30. Here only the reason code, `isAvailable` and "message longer than 10 characters" are checked. [...] nothing in this test would catch an off-by-one in `end`. Could you pin the exact message here too, like the C3 test does? | Agreed, C2 only checks the code right now. It gives `Room A-101 is available 11:30-13:30.` on both branches, but nothing would catch an off-by-one in `end`. Not changing it here so the approved commit doesn't move; pinning the exact C2 message is the first item in #24. | no - tracked in #24 |
+| 3 | (rules.ts line 20) [...] the limit is now written as `120` twice in this message, while the rule itself uses its own literal in `booking.ts` line 21 (`end - start > 120`). [...] if the limit ever changes in `availabilityReason`, the rule and the message would disagree and no test would notice. A shared `MAX_DURATION` constant used both here and in `booking.ts` would prevent that. Not blocking for #19, since it would touch the rule file. | Good catch, I didn't notice `booking.ts` has its own `120`. One `MAX_DURATION` for both is right, but it touches `availabilityReason`, which #19 deliberately didn't, so it is in #24 as its own change. | no - out of #19's scope, tracked in #24 |
+| 4 | (summary) `'+121'` is `invalid_time` because `validation.ts` uses `/^-?\d+$/`, so a student who types `+121` is told "1 to 120" rather than getting the new message. That's the same as before the PR [...] Is it intended? If not, it's worth a separate issue. | Intended for this week: rule 1 says a whole number, and `+121` was `invalid_time` before the PR too. Changing it would change more than C3's message. Whether to accept a leading `+` is the last item in #24. | no - same code as the baseline; question kept open in #24 |
 
-**Decision:** none yet
+**Decision:** approve
 
 <!-- The reviewer's justification, as written on PR #21. Write below this line -->
-No classmate has reviewed PR #21 yet. Nothing is copied here because nothing exists on the PR; inventing comments or approving it myself is not allowed.
+"**Decision: APPROVE.** All 88 tests pass, every C1–C7 reason code is identical before and after, and the diff is two focused files inside `week-13/app/src/check/` that change only the C3 message and add its regression test." (asoevmuhammadjon8-cpu, review on PR #21 at 7823527, 8 Dec 2026: https://github.com/nurassylgalym/se-practice/pull/21#pullrequestreview-6246896352)
 
 ### 7.2 The review I gave
 
 | | |
 | --- | --- |
-| The pull request I reviewed (URL) | none yet |
+| The pull request I reviewed (URL) | https://github.com/asoevmuhammadjon8-cpu/se-practice/pull/14 |
 
 | # | My comment | The author's answer | Changed |
 | --- | --- | --- | --- |
-| 1 | - (no classmate PR to review yet) | - | - |
-| 2 | - | - | - |
+| 1 | In `duration-feedback.test.js`, the two `assert.match` lines after the exact `assert.equal` on the message don't add anything — the equal already pins both numbers. Could drop them or keep them as documentation, either way. | Kept on purpose: they document which part is the limit (`120 minutes`) and which is what was typed (`^121 minutes`), and still guard #12 if the exact `equal` is loosened later; a new commit would also land after my approval at 031a1fa. | no |
+| 2 | The base is `week-13`, so #12 and #13 won't auto-close — don't forget to close them by hand after the merge, like you wrote. | Agreed; both issues closed by hand with "Fixed by #14" right after the merge. | no code change; #12 and #13 closed after the merge |
+| 3 | (my COMMENT review on his PR #15, week-13 -> main) `week-13/tests/__pycache__/check_workflow.cpython-313.pyc` is committed; `.gitignore` only lives in `week-13/app/`, so `week-13/tests/` isn't covered. `git rm --cached` it and add `__pycache__/` one level up. | Removed with `git rm --cached` and added `__pycache__/` to `week-13/.gitignore`; also renamed the package to `smart-campus-week-13` from my point 2 there. | yes (his commit ac086fc) |
 
-**Decision:** none yet
+**Decision:** approve
 
 <!-- My justification, as I wrote it on the PR. Write below this line -->
-I have not reviewed a classmate's PR yet.
+"Pulled `fix/duration-feedback` and ran `npm test` in `week-13/app` on Node 22: 21 tests, 21 pass, 0 fail. [...] C2: 11:30 + 120 is still `available` 11:30–13:30, so the boundary didn't move. Rule order is untouched [...] Diff is small, focused, nothing outside `week-13/app/`. Approving." (review on PR #14 at 031a1fa: https://github.com/asoevmuhammadjon8-cpu/se-practice/pull/14#pullrequestreview-6246254731)
 
 ---
 
@@ -433,30 +436,36 @@ What I changed from the AI's draft: the goal also covers a second too_long value
 | Issue is clear and linked to the PR | yes | #19 and #20 have current / expected behaviour and acceptance criteria; PR #21 says "Fixes #19 and #20"; both commits reference them |
 | Diff is focused; no secrets or unrelated changes | yes | `evidence/fix.diff`: 2 files in `app/src/check/`, +12 / -1, no keys, no `.env`, nothing outside app/ |
 | Required tests pass and evidence is visible | yes | `npm test` 88 passed on 7823527 (5.2); C1-C7 PASS with identical codes (5.1); before.png / after.png |
-| Reviewer questions are answered | no | there is no reviewer yet, so there are no questions to answer; the gate cannot be `yes` without a review |
-| Human reviewer approves before merge | no | no classmate has reviewed or approved PR #21; I may not approve my own PR |
+| Reviewer questions are answered | yes | all three inline comments and the `+121` question on PR #21 answered on the PR (7.1); the follow-ups are issue #24 |
+| Human reviewer approves before merge | yes | asoevmuhammadjon8-cpu approved PR #21 at 7823527 (review 6246896352); the merge is that exact commit, nothing pushed after the approval |
 
-**Decision:** NO MERGE
+**Decision:** MERGED
 
 | | |
 | --- | --- |
-| Merge commit (if merged) | - (not merged) |
-| Blocker and next step (if NO MERGE) | Blocker: no classmate reviewer for PR #21. Next step: find a classmate in the course chat, add them as collaborator, request their review on #21, answer their comments, and merge only after their approval; then close #19 and #20 with a comment naming #21. |
+| Merge commit (if merged) | 98ec214 (Merge pull request #21 from nurassylgalym/fix/duration-feedback), 8 Dec 2026 |
+| Blocker and next step (if NO MERGE) | - (merged). #19 and #20 closed by hand naming #21; review follow-ups in #24 |
 
 `git log --oneline --graph -n 12` on `week-13`, after the decision:
 
 ```text
+*   98ec214 Merge pull request #21 from nurassylgalym/fix/duration-feedback
+|\  
+| * 7823527 Add C3 regression test for the 121-minute message (#20)
+| * 32942b4 Explain the 120-minute limit for long requests (#19)
+* | dba9eb9 week-13: AI_USAGE - restore 'read every line: yes' (0576909)
+* | 0b76c9b week-13: submission.yml (checker 18/3/0 at 7de533d)
+* | 7de533d week-13: reflection (section 10), AI_USAGE updated
+* | 0576909 Update AI_USAGE.md
+* | 62e166c week-13: submission.yml (checker 17/4/0 at bd57379)
+* | bd57379 week-13: lab report sections 1-9 and AI_USAGE (NO MERGE on #21)
+* | d17b4c8 week-13: evidence - issues, before/after, PR #21, fix.diff
+|/  
 * 50a30b7 week-13: baseline with README and .gitignore
 * 5cd10ba week-13: app README with setup and test command
-* 37c4ae8 week-13: unzip Week_13.zip (README)
-* f660333 week-13: unzip Week_13.zip (tests)
-* e876997 week-13: bring week-12/app over as week-13/app (config)
-* a305d5f week-13: bring week-12/app over as week-13/app (src)
-* a5e365d week-13: bring week-12/app over as week-13/app (src/check)
-* 3f5daf1 week-01: manual solution for marks statistics
 ```
 
-(History of `week-13` as listed by GitHub's commit view at the decision, before the report commits; the commits were made through GitHub's web upload, so no local `git log` exists. fix/duration-feedback (32942b4, 7823527) is not in it because it was not merged.)
+(Run on a fresh clone of `week-13` right after the merge, before the report commits.)
 
 ### 9.4 The evidence trace
 
@@ -464,11 +473,11 @@ What I changed from the AI's draft: the goal also covers a second too_long value
 | --- | --- |
 | Issue IDs | #19 (message), #20 (regression test) |
 | Branch | fix/duration-feedback, from week-13 at 50a30b7 |
-| Commit IDs | 32942b4 (#19), 7823527 (#20) |
-| Pull request | #21 https://github.com/nurassylgalym/se-practice/pull/21, fix/duration-feedback -> week-13, open |
-| Reviewer | none yet - no classmate review requested or received |
-| Test result | npm test 88 passed (86 on baseline); C1-C7 PASS, reason codes unchanged |
-| Final merge status | NO MERGE - PR #21 left open, gate 5 (human approval) is no |
+| Commit IDs | 32942b4 (#19), 7823527 (#20), merge 98ec214 |
+| Pull request | #21 https://github.com/nurassylgalym/se-practice/pull/21, fix/duration-feedback -> week-13, merged |
+| Reviewer | asoevmuhammadjon8-cpu (approved at 7823527) |
+| Test result | npm test 88 passed on the branch and on week-13 after the merge (86 on baseline); C1-C7 PASS, reason codes unchanged |
+| Final merge status | MERGED - 98ec214 into week-13; #19 and #20 closed by hand |
 
 ### 9.5 Checks I am keeping as FAIL or ERROR
 
@@ -476,9 +485,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| L1 | section 1 has no reviewer and no reviewee username: I had no classmate reviewer by the time of this run |
-| L7 | no review received on PR #21 yet; I will not invent comments or approve my own PR |
-| L8 | I have not reviewed a classmate's PR yet |
+| none | 21 PASS / 0 FAIL / 0 ERROR after the merge. Run the checker before `npm ci` (or delete `app/node_modules` first): A4 looks at the disk, not at git, so an installed `node_modules/` makes it FAIL even though it is git-ignored |
 
 ---
 
@@ -493,4 +500,4 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      it is the student's own input. Issue #5's test now pins both the code and the limit." -->
 
 <!-- Write your reflection below this line -->
-The gate is what I will remember from this week, because it stopped me. The change for #19 was one line, the suite went from 86 to 88 tests, and all seven cases passed, C3 included, so it felt finished. But I had no classmate to review PR #21, gates 4 and 5 stayed no, and the PR is still open. Annoying, but that is the point: green tests are not the same as another person reading the diff. The AI review did find one real gap. Finding T1 said only 121 is tested, and when I ran 200 minutes the message said 200, which is correct, but no test proves the number is not hard-coded. The security finding about echoing input was unsupported: the parser lets only whole numbers through, and 99999 never reaches too_long. Next time I find my reviewer before I write any code.
+I thought PR #21 was done when it went from 86 to 88 tests and all seven cases passed. My reviewer, asoevmuhammadjon8-cpu, still found three things in a one-line change. The one that got me: my C2 test only checked the code, so if `end` was off by a minute, 120 minutes would still look fine and nothing would catch it. The second: `booking.ts` has its own 120, so the rule and the new message could quietly disagree one day. I didn't fix either inside #21, because that would mean pushing after his approval and merging something he never saw. They went into #24. His `+121` question showed me the parser rejects a plus sign, which nobody on our side had thought about. Reviewing his PR #14 I found a committed `.pyc` file, and my `.gitignore` had the same hole. Green tests didn't show any of it.
