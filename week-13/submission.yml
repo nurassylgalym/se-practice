@@ -29,9 +29,9 @@ project:
 workflow:
   issues: [19, 20]
   pull_request: 21
-  reviewer:            # none yet: no classmate reviewer (lab-report 7.1, 9.3)
-  reviewed_pr:         # none yet: no classmate PR reviewed (lab-report 7.2)
-  decision: no-merge
+  reviewer: asoevmuhammadjon8-cpu
+  reviewed_pr: https://github.com/asoevmuhammadjon8-cpu/se-practice/pull/14
+  decision: merged
 
 counts:
   cases_pass: 7
@@ -43,12 +43,12 @@ checker:
   # They must add up to the number of checks it runs (21).
   # Report them as they came out.
   # A FAIL you report and explain in lab-report.md costs you nothing extra. A hidden one costs the criterion.
-  pass: 18
-  fail: 3
+  pass: 21
+  fail: 0
   error: 0
-  commit: 7de533d             # the commit you ran the checker at: git rev-parse --short HEAD
+  commit: b751e4b             # the commit you ran the checker at: git rev-parse --short HEAD
                        # (normally the commit just before you commit this file — that is fine)
-  known_fails: [L1, L7, L8]      # every check ID that is still FAIL or ERROR, explained in lab-report.md 9.5, e.g. [E3]
+  known_fails: []      # every check ID that is still FAIL or ERROR, explained in lab-report.md 9.5, e.g. [E3]
 
 review_findings:
   # Three or more facts the workflow taught you. One line each, and each one names what it is
@@ -57,7 +57,9 @@ review_findings:
   # Worth everything: "C2: my first fix used >= 120, so 120 minutes became too_long - the reviewer caught it"
   - "C3: the message is now built from req.end - req.start, so 11:30 + 200 also says 200 - AI finding T1 showed no test pins that, only 121 (#20)"
   - "C2: 120 minutes stayed available because the fix touched only the message in rules.ts, not availabilityReason - all seven reason codes identical"
-  - "gate 5 (human reviewer approves): no classmate review on #21, so NO MERGE - the PR stays open instead of a self-approval"
+  - "gate 5 (human reviewer approves): no classmate review on #21, so NO MERGE - the PR stayed open instead of a self-approval until asoevmuhammadjon8-cpu approved 7823527"
+  - "reviewer comment on #21: the C2 test checks only the code, so an off-by-one in end (11:30-13:30) would pass - pinned in follow-up #24"
+  - "reviewer comment on rules.ts: the 120 in the message and the 120 in booking.ts line 21 are separate literals - one MAX_DURATION in #24"
 
 honesty:
   not_self_approved: yes         # yes | no   approved by a classmate, never by you or a second account
