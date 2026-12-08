@@ -1,8 +1,22 @@
-// Page behaviour: the gallery (home page) and the contact form.
+// Page behaviour: the ticker pause button (every page), the gallery and the contact form (home page).
 // Needs i18n.js first (window.i18n).
 (function () {
   const { lang, t } = window.i18n;
   const EMAIL = "nurassylg123@gmail.com";
+
+  // ---------- Ticker: a Pause / Play button (moving text must be stoppable) ----------
+  function setupTicker() {
+    const ticker = document.querySelector(".ticker");
+    const button = document.querySelector(".ticker__toggle");
+    if (!ticker || !button) return;
+    button.addEventListener("click", () => {
+      const paused = ticker.classList.toggle("ticker--paused");
+      button.textContent = t(paused ? "ui.play" : "ui.pause");
+    });
+  }
+
+  // A text in the current language, or the English one if it is missing.
+  const local = (texts) => texts?.[lang] || texts?.en || "";
 
   // ---------- Gallery ----------
   function renderGallery() {
@@ -27,7 +41,7 @@
       if (photo.src) {
         const img = document.createElement("img");
         img.src = photo.src;
-        img.alt = photo.alt?.[lang] || "";
+        img.alt = local(photo.alt);
         img.loading = "lazy";
         img.decoding = "async";
         // Broken image: keep the frame, say what happened.
@@ -41,7 +55,7 @@
         box.append(img);
 
         const caption = document.createElement("figcaption");
-        caption.textContent = photo.caption?.[lang] || "";
+        caption.textContent = local(photo.caption);
         figure.append(box, caption);
       } else {
         figure.setAttribute("aria-hidden", "true"); // empty frame: decoration only
@@ -78,9 +92,16 @@
     field.setAttribute("aria-invalid", key ? "true" : "false");
   }
 
+  function buildMailto(name, email, message) {
+    const subject = encodeURIComponent(t("contact.subject"));
+    const body = encodeURIComponent(`${message}\n\n— ${name} <${email}>`);
+    return `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+  }
+
   function setupForm() {
     const form = document.getElementById("contact-form");
     if (!form) return;
+    form.hidden = false; // JavaScript works, so the form can open the mail app.
     const status = document.getElementById("form-status");
     const fields = [form.elements.name, form.elements.email, form.elements.message];
 
@@ -107,16 +128,15 @@
         return;
       }
 
-      const subject = encodeURIComponent(t("contact.subject"));
-      const body = encodeURIComponent(
-        `${form.elements.message.value.trim()}\n\n— ${form.elements.name.value.trim()} <${form.elements.email.value.trim()}>`
-      );
+      const { name, email, message } = form.elements;
       status.textContent = t("contact.ok");
       status.className = "form__status form__status--ok";
-      window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+      // "_self" opens the mail app from this tab, like a normal mailto: link.
+      window.open(buildMailto(name.value.trim(), email.value.trim(), message.value.trim()), "_self");
     });
   }
 
+  setupTicker();
   renderGallery();
   setupForm();
 })();
