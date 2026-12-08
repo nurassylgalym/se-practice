@@ -1,0 +1,27 @@
+@startuml language-switch-sequence
+' Behaviour: a visitor switches the language on any page (US-02, FR-06, FR-08)
+title Language switch keeps the visitor on the same page (US-02 / AC-02)
+actor Visitor
+participant "Browser" as B
+participant "page (index.html / privacy.html / 404.html)" as P
+participant "i18n.js" as I
+participant "lang/kk.js · ru.js · en.js" as L
+database "localStorage\n(key: lang)" as S
+
+Visitor -> B : opens privacy.html?lang=en
+B -> P : load HTML (English fallback text)
+P -> L : load the three text objects
+P -> I : init()
+I -> I : pick language:\n1) ?lang= in URL\n2) localStorage\n3) navigator.language\n4) "en"
+I -> S : save chosen code
+I -> P : set <html lang>, <title>, meta description,\nevery [data-i18n] text and attribute
+I -> P : rebuild KK / RU / EN links =\nsame path + ?lang=xx + current #hash
+
+Visitor -> P : clicks "KK"
+P -> B : navigate to privacy.html?lang=kk#section
+B -> P : reload the same page
+P -> I : init()
+I -> S : save "kk"
+I -> P : apply Kazakh texts, lang="kk"
+P --> Visitor : same page and section, in Kazakh
+@enduml
