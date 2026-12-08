@@ -200,29 +200,37 @@ needed for any of this. The e-mail is one I control and can replace if it attrac
 ### 4.1 Sitemap and wireframes
 
 ```text
-(paste here)
+/                       index.html  (one long page, anchors)
+├── #top                hero: name, introduction, motto sticker, spoken languages
+├── #lineup             roles (study, work, leadership)
+├── #projects           Projects & Awards: 6 cards
+├── #gallery            9 photographs with captions
+└── #contact            "door policy" text, contact form, GitHub, e-mail
+/privacy.html           privacy statement + how this site was made (AI disclosure)
+/404.html               not found (served by .htaccess ErrorDocument)
+every page: ?lang=kk | ?lang=ru | ?lang=en  (the same page in another language)
 ```
 
 | Wireframe | File in `design/` |
 | --- | --- |
-| Desktop | |
-| Mobile | |
+| Desktop | `design/wireframe-desktop.svg` (1440 px wide) |
+| Mobile | `design/wireframe-mobile.svg` (375 px wide) |
 
 ### 4.2 Diagrams
 
 | Diagram | Kind | File in `design/` |
 | --- | --- | --- |
-| Behaviour | use-case or sequence | |
-| Structure | component or class | |
+| Behaviour | sequence | `design/language-switch-sequence.puml` |
+| Structure | component | `design/components.puml` |
 
 ### 4.3 Architecture
 
 | | |
 | --- | --- |
-| Page or component structure | |
-| Navigation | |
-| Language switching | |
-| Storage | |
+| Page or component structure | Three static HTML pages (`index.html`, `privacy.html`, `404.html`) that share one stylesheet `assets/css/style.css`, one translation engine `assets/js/i18n.js`, the page behaviour `assets/js/main.js` (contact form, gallery) and the gallery data `assets/js/gallery.js` |
+| Navigation | A top bar with anchor links to the four sections of the home page, a skip link, a footer link to the privacy page; inner pages link back to the home sections (`index.html#projects`) |
+| Language switching | Every text element carries `data-i18n="key"`; `lang/kk.js`, `lang/ru.js`, `lang/en.js` hold one object each with the same keys. `i18n.js` picks the language (`?lang=` → saved choice → browser language → English), fills the texts, sets `<html lang>`, the title and the meta description, and rewrites the KK / RU / EN links to the same path and `#hash` with another `?lang=`, so the visitor stays on the same page and section |
+| Storage | No database and no server code. Only the chosen language code is kept in the visitor's own `localStorage`; the contact form sends nothing to a server, it opens the visitor's mail app (`mailto:`) |
 
 ### 4.4 Design decisions
 
@@ -230,8 +238,10 @@ At least two.
 
 | # | Decision | Alternative considered | Trade-off |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | One HTML file per page with all texts in `lang/*.js` objects, filled in by JavaScript | Three copies of every page (`/kk/`, `/ru/`, `/en/`) | One place to change each text and identical structure in all languages; but without JavaScript the visitor sees only the English fallback text written in the HTML, and search engines index English first |
+| 2 | Contact form that opens the visitor's mail app (`mailto:`) | A PHP form that sends mail from the server | No server code, no spam relay, no stored messages and nothing to secure; but the visitor needs a configured mail app, and InfinityFree's free plan blocks PHP `mail()` anyway |
+| 3 | Static HTML/CSS/JS with no framework and no build step | React + Vite, or Bootstrap | Tiny, fast, every line explainable at the defence and uploadable as is to InfinityFree; but repeated header/footer markup in three pages and no component reuse |
+| 4 | Fonts with every Kazakh letter: body text in IBM Plex Mono instead of the JetBrains Mono of the design canvas; headings in Rubik Mono One, but on Kazakh pages in Rubik Black (900). Loaded from Google Fonts | Keep JetBrains Mono and Rubik Mono One everywhere, or self-host the files | Checked the font files: JetBrains Mono lacks ә ғ қ ң ұ һ and Rubik Mono One lacks ә ғ қ ң ө ұ ү һ, so Kazakh words would mix two fonts. Plex Mono and Rubik have them all; the price is a slightly different look on Kazakh headings, and the visitor's browser contacts Google (stated on the privacy page) |
 
 ### 4.5 Reused components
 
@@ -240,7 +250,10 @@ is none.
 
 | Component | Where it is used | Licence |
 | --- | --- | --- |
-| | | |
+| Rubik Mono One (Google Fonts) | headings, numbers, sticker | SIL Open Font License 1.1 |
+| Rubik, weight 900 (Google Fonts) | headings on Kazakh pages | SIL Open Font License 1.1 |
+| IBM Plex Mono (Google Fonts) | body text, navigation, form | SIL Open Font License 1.1 |
+| Berlin design concept (Claude Design canvas, my own project) | the whole visual style | my own design, made with Claude; no third-party template |
 
 ---
 
