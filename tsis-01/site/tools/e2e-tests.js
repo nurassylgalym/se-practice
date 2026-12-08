@@ -305,7 +305,7 @@ async function noHorizontalScroll(page) {
 
   await test("T-16", "error handling", "a broken gallery photo leaves a labelled frame", async () => {
     const page = await newPage();
-    await page.route("**/assets/js/gallery.js", (route) => route.fulfill({
+    await page.route("**/assets/js/gallery.js*", (route) => route.fulfill({
       contentType: "text/javascript",
       body: 'window.GALLERY=[{src:"assets/img/missing.jpg",alt:{en:"test"},caption:{en:"Test · Almaty · 2026"}}];',
     }));
