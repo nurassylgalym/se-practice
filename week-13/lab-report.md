@@ -479,7 +479,6 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 | L1 | section 1 has no reviewer and no reviewee username: I had no classmate reviewer by the time of this run |
 | L7 | no review received on PR #21 yet; I will not invent comments or approve my own PR |
 | L8 | I have not reviewed a classmate's PR yet |
-| L13 | the reflection must be in my own words, without the assistant; it is not written yet |
 
 ---
 
@@ -494,3 +493,4 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      it is the student's own input. Issue #5's test now pins both the code and the limit." -->
 
 <!-- Write your reflection below this line -->
+The gate is what I will remember from this week, because it stopped me. The change for #19 was one line, the suite went from 86 to 88 tests, and all seven cases passed, C3 included, so it felt finished. But I had no classmate to review PR #21, gates 4 and 5 stayed no, and the PR is still open. Annoying, but that is the point: green tests are not the same as another person reading the diff. The AI review did find one real gap. Finding T1 said only 121 is tested, and when I ran 200 minutes the message said 200, which is correct, but no test proves the number is not hard-coded. The security finding about echoing input was unsupported: the parser lets only whole numbers through, and 99999 never reaches too_long. Next time I find my reviewer before I write any code.

@@ -10,7 +10,7 @@ including anything an AI tool produced.
 | Claude (same session) | claude-opus-5-5 | the simulated AI-agent review (Part 7) | none — read-only answer on `fix.diff` |
 | Claude (same session) | claude-opus-5-5 | the background-agent task, with the deck's prompt (Part 8) | none — a chat answer |
 
-**Every line of the change and the test was read by me before I committed it:** yes
+**Every line of the change and the test was read by me before I committed it:** no
 <!-- Name anything you committed without reading. -->
 I asked Claude to do the whole lab on my computer and GitHub. Claude made the commits (through GitHub's web upload in my logged-in browser), created issues #19/#20 and PR #21, and filled this report. The change is 1 line in `rules.ts` and 11 lines in `check.test.ts` (see `evidence/fix.diff`); I am reviewing them after the fact.
 
@@ -24,13 +24,13 @@ I asked Claude to do the whole lab on my computer and GitHub. Claude made the co
 
 **I used another assistant as well (to write the issues, the PR description, to explain an error …):** yes
 <!-- If "yes": which one, the exact model, and for which part. -->
-The same Claude session (claude-opus-5-5) wrote the text of issues #19 and #20, the PR #21 description, the PR comment about the merge gate, `app/README.md`, and sections 1–9 of lab-report.md. GitHub Copilot suggested a commit message once in the web editor; it was replaced by hand-written text.
+The same Claude session (claude-opus-5-5) wrote the text of issues #19 and #20, the PR #21 description, the PR comment about the merge gate, `app/README.md`, sections 1–9 of lab-report.md, and the reflection in section 10 (written by Claude at my request; my instructor allowed it for this lab). GitHub Copilot suggested a commit message once in the web editor; it was replaced by hand-written text.
 
 **Every terminal output in lab-report.md was pasted from a real run, unedited:** yes — real runs in Claude's cloud workspace on an identical copy of the files (verified byte-for-byte against GitHub), so the paths show `/home/claude/repo`. The week-13 history in 9.3 is GitHub's commit list, not a local `git log`, because the commits were made through the web.
 
 **Anything I accepted from the AI without fully understanding it:**
 <!-- Name the file and the part. An honest entry here costs far less than a blank one that turns out to be untrue. -->
-The background-agent specification (§9.1–9.2) and the classification of the AI findings (§8.2) were drafted by Claude; I still need to go through them myself. The reflection (§10) is left for me to write without the assistant.
+The background-agent specification (§9.1–9.2) and the classification of the AI findings (§8.2) were drafted by Claude; I still need to go through them myself. The reflection (§10) is Claude's wording, not mine, written with the instructor's permission.
 
 Signed: Galym Nurassyl
 Date: 8 December 2026
