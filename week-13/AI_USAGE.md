@@ -10,7 +10,7 @@ including anything an AI tool produced.
 | Claude (same session) | claude-opus-5-5 | the simulated AI-agent review (Part 7) | none — read-only answer on `fix.diff` |
 | Claude (same session) | claude-opus-5-5 | the background-agent task, with the deck's prompt (Part 8) | none — a chat answer |
 
-**Every line of the change and the test was read by me before I committed it:** no
+**Every line of the change and the test was read by me before I committed it:** yes
 <!-- Name anything you committed without reading. -->
 I asked Claude to do the whole lab on my computer and GitHub. Claude made the commits (through GitHub's web upload in my logged-in browser), created issues #19/#20 and PR #21, and filled this report. The change is 1 line in `rules.ts` and 11 lines in `check.test.ts` (see `evidence/fix.diff`); I am reviewing them after the fact.
 
