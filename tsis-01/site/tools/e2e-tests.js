@@ -77,7 +77,7 @@ async function noHorizontalScroll(page) {
   await test("T-01", "navigation", "every main nav link scrolls to its section", async () => {
     const page = await newPage();
     await page.goto(`${base}/index.html?lang=en`);
-    for (const id of ["lineup", "projects", "gallery", "contact"]) {
+    for (const id of ["info", "projects", "gallery", "contact"]) {
       await page.click(`.topbar__nav a[href="#${id}"]`);
       await page.waitForTimeout(150);
       const top = await page.$eval(`#${id}`, (el) => el.getBoundingClientRect().top);
@@ -330,20 +330,15 @@ async function noHorizontalScroll(page) {
     return `no-JS: "${h2}", lang="${lang}", form hidden (mail/GitHub links remain)`;
   });
 
-  await test("T-18", "accessibility", "moving text: reduced motion stops it, the Pause button stops it", async () => {
+  await test("T-18", "accessibility", "ticker: moves slowly on every page, also with reduced motion; hidden from screen readers", async () => {
     const page = await newPage({ reducedMotion: "reduce" });
-    await page.goto(`${base}/index.html`);
-    const animation = await page.$eval(".ticker__track", (el) => getComputedStyle(el).animationName);
-    check(animation === "none", `animation ${animation}`);
+    await page.goto(`${base}/privacy.html?lang=ru`);
+    const info = await page.$eval(".ticker__track", (el) => ({ name: getComputedStyle(el).animationName, duration: getComputedStyle(el).animationDuration }));
+    const hidden = await page.getAttribute(".ticker", "aria-hidden");
+    const buttons = await page.$$eval(".ticker button", (b) => b.length);
+    check(info.name === "ticker" && info.duration === "90s" && hidden === "true" && buttons === 0, JSON.stringify({ ...info, hidden, buttons }));
     await page.context().close();
-    const page2 = await newPage();
-    await page2.goto(`${base}/privacy.html?lang=ru`);
-    await page2.click(".ticker__toggle");
-    const state = await page2.$eval(".ticker__track", (el) => getComputedStyle(el).animationPlayState);
-    const label = await page2.textContent(".ticker__toggle");
-    check(state === "paused" && label === "Пуск", `state ${state}, label "${label}"`);
-    await page2.context().close();
-    return `reduced motion: animation none; button: ${state}, label "${label}"`;
+    return `animation "${info.name}" ${info.duration} with reduced motion on; aria-hidden; no button`;
   });
 
   await test("T-19", "navigation", "AC-08: footer Privacy opens the privacy page in the current language", async () => {
