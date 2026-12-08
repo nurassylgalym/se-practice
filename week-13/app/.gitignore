@@ -1,0 +1,13 @@
+# secrets
+.env
+.env.*
+*.pem
+*.key
+
+# generated
+node_modules/
+dist/
+coverage/
+.vite/
+*.log
+.DS_Store
