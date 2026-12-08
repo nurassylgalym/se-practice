@@ -1,0 +1,32 @@
+diff --git a/week-13/app/src/check/check.test.ts b/week-13/app/src/check/check.test.ts
+index cc72ca6..0f3c515 100644
+--- a/week-13/app/src/check/check.test.ts
++++ b/week-13/app/src/check/check.test.ts
+@@ -64,3 +64,14 @@ describe('SC6: hostile or broken input gets a sentence, never a crash', () => {
+   });
+   test('00:00 as now is a valid now', () => expectCode(run('00:30', '30', false, '00:00'), 'available', true));
+ });
++
++describe('Week 13 regression: the 121-minute message (#20)', () => {
++  test('C3: 121 minutes is too_long and says the limit', () => {
++    const d = run('11:30', '121');
++    expectCode(d, 'too_long', false);
++    expect(d.message).toBe('121 minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less, or split it into two bookings.');
++    expect(d.message).toContain('120');
++    expect(d.message).toContain('121');
++  });
++  test('C2: 120 minutes, the limit, is still available', () => expectCode(run('11:30', '120'), 'available', true));
++});
+diff --git a/week-13/app/src/check/rules.ts b/week-13/app/src/check/rules.ts
+index d6ee444..714a3c4 100644
+--- a/week-13/app/src/check/rules.ts
++++ b/week-13/app/src/check/rules.ts
+@@ -17,7 +17,7 @@ export function decide(req: ParsedRequest, bookings: readonly FixedBooking[] = B
+   const messages: Record<ReasonCode, string> = {
+     invalid_time: 'Enter a duration from 1 to 120 minutes.',
+     past_time: 'Choose a start time later than now.',
+-    too_long: 'A booking can last at most 120 minutes.',
++    too_long: `${req.end - req.start} minutes is too long: a booking can last at most 120 minutes. Choose 120 minutes or less, or split it into two bookings.`,
+     room_blocked: `${ROOM_NAME} is blocked.`,
+     overlap: clash ? `Overlaps the booking ${hhmm(clash.start)}-${hhmm(clash.end)}.` : 'Overlaps an existing booking.',
+     available: `${ROOM_NAME} is available ${hhmm(req.start)}-${hhmm(req.end)}.`,
