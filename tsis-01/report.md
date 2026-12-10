@@ -129,7 +129,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP2 Design | 2026-12-08 | 3d55509, 15efacb | — | Sitemap, desktop and mobile wireframes (SVG), sequence diagram of the language switch and component diagram (PlantUML), architecture, 4 design decisions, licences; fonts changed to ones with all Kazakh letters |
 | CP3 Prototype | 2026-12-08 | 4f74af6 | Teacher (Teams, 7 Dec): is a portfolio design OK as a personal site? — "Example you provided is okay" | First AI output committed unchanged: 3 pages, CSS, i18n engine, kk/ru/en texts, contact form, README, AGENTS.md; §5 first prompt |
 | CP4 Quality | 2026-12-08 | 5b675bc .. 21f1fb2 | — | 21 executed tests (16/18 on the first output → 21/21), axe 0 violations, html-validate clean, Lighthouse 100/100/96/100; agentic review with 5 accepted, 2 corrected, 3 rejected; §6–§8 and ai-evidence.md with 6 exchanges |
-| CP5 Launch | 2026-12-08 | 6957110 | — | Deployed to https://nurassyl-galym.infinityfreeapp.com (InfinityFree, HTTPS, headers working); deployed tests T-22–T-26; launch and language screenshots; §9 launch record, §9.3 known fails, reflection; then the user test (§7.4) and its fixes in f50d681 .. 9d11445, cache fixes 94187ce .. 03ca1eb (NG logo, Info/Contacts, Latin VDU/KBTU, better kk/ru, always-moving ticker, favicon), redeployed; then the owner's second round in 30f4cb2 .. f2c418e (gallery as its own page with 14 of my photos, Mail app + Gmail links instead of a mailto that did nothing on Windows, "Диспетчер" / "Перспективный инженер" in ru/kk), redeployed; release tag tsis-01-release |
+| CP5 Launch | 2026-12-08 | 6957110 | — | Deployed to https://nurassyl-galym.infinityfreeapp.com (InfinityFree, HTTPS, headers working); deployed tests T-22–T-26; launch and language screenshots; §9 launch record, §9.3 known fails, reflection; then the user test (§7.4) and its fixes in f50d681 .. 9d11445, cache fixes 94187ce .. 03ca1eb (NG logo, Info/Contacts, Latin VDU/KBTU, better kk/ru, always-moving ticker, favicon), redeployed; then the owner's second round in 30f4cb2 .. d1b5410 (gallery as its own page with 14 of my photos, Mail app + Gmail links instead of a mailto that did nothing on Windows, "Диспетчер" / "Перспективный инженер" in ru/kk), redeployed; release tag tsis-01-release |
 
 ---
 
@@ -510,7 +510,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://nurassyl-galym.infinityfreeapp.com |
-| Final commit | f2c418e (the site files in `htdocs/` are exactly `tsis-01/site/` of this commit, without `tools/`, `README.md`, `AGENTS.md`) |
+| Final commit | d1b5410 (the site files in `htdocs/` are exactly `tsis-01/site/` of this commit, without `tools/`, `README.md`, `AGENTS.md`) |
 | Release tag | tsis-01-release |
 | Launch date | 2026-12-08 |
 | Hosting limitations | InfinityFree free plan: a JavaScript anti-bot check on the first visit (adds `?i=1` to the address), so command-line tools like curl get no page; no server e-mail (the form uses `mailto:`); new subdomains can take up to 72 h to resolve everywhere; the host sends `max-age` of 30 days for every file, so CSS/JS/icons carry `?v=2` and `.htaccess` adds `no-cache` for pages (found after the first redeploy, when a cached `en.js` showed the raw key `nav.info`) |
