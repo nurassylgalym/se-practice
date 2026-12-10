@@ -50,7 +50,7 @@ At least 8 functional requirements:
 | FR-01 | The home page shows my full name, a one-paragraph introduction, my motto sticker and the languages I speak in the first screen |
 | FR-02 | A "Lineup" section lists my roles: study, work and student leadership |
 | FR-03 | A "Projects & Awards" section shows 6 cards, each with a number, type and years, title and a one-sentence description |
-| FR-04 | A "Gallery" section shows up to 9 photographs with a caption (what · where · year) in the current language; a photo that fails to load leaves a labelled frame, not a broken icon |
+| FR-04 | A gallery page (`gallery.html`) shows my photographs with a caption in the current language; the home page shows the first three and a button to the gallery; a photo that fails to load leaves a labelled frame, not a broken icon |
 | FR-05 | A "Contact" section gives my GitHub and public e-mail, and a contact form (name, e-mail, message) that validates the input and opens the visitor's mail app with the message prefilled |
 | FR-06 | A KK / RU / EN switch is on every page and keeps the visitor on the same page and section |
 | FR-07 | A privacy page states what the site publishes and collects (nothing) and how the site was made with AI |
@@ -114,7 +114,7 @@ At least one criterion per story, in Given / When / Then:
 | Privacy page and 404 page | US-07, US-08, FR-07, FR-09 | must | 2 | done |
 | Accessibility pass (skip link, focus, contrast, reduced motion) | US-06, NFR-02, NFR-03 | must | 2 | done |
 | Tests, automated checks, agentic review and its corrections | NFR-02, NFR-05, NFR-07 | must | 2 | done |
-| Gallery with my own photos (EXIF removed) | FR-04, NFR-04, NFR-06 | should | 3 | waiting for my photos |
+| Gallery page with my own photos (EXIF removed) | FR-04, NFR-04, NFR-06 | should | 3 | done (14 photos) |
 | Deployment on InfinityFree with HTTPS and security headers | NFR-05 | must | 3 | done |
 | Extra language (Turkish) | — | could | later | not planned |
 
@@ -129,7 +129,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP2 Design | 2026-12-08 | 3d55509, 15efacb | — | Sitemap, desktop and mobile wireframes (SVG), sequence diagram of the language switch and component diagram (PlantUML), architecture, 4 design decisions, licences; fonts changed to ones with all Kazakh letters |
 | CP3 Prototype | 2026-12-08 | 4f74af6 | Teacher (Teams, 7 Dec): is a portfolio design OK as a personal site? — "Example you provided is okay" | First AI output committed unchanged: 3 pages, CSS, i18n engine, kk/ru/en texts, contact form, README, AGENTS.md; §5 first prompt |
 | CP4 Quality | 2026-12-08 | 5b675bc .. 21f1fb2 | — | 21 executed tests (16/18 on the first output → 21/21), axe 0 violations, html-validate clean, Lighthouse 100/100/96/100; agentic review with 5 accepted, 2 corrected, 3 rejected; §6–§8 and ai-evidence.md with 6 exchanges |
-| CP5 Launch | 2026-12-08 | 6957110 | — | Deployed to https://nurassyl-galym.infinityfreeapp.com (InfinityFree, HTTPS, headers working); deployed tests T-22–T-26; launch and language screenshots; §9 launch record, §9.3 known fails, reflection; then the user test (§7.4) and its fixes in f50d681 .. 9d11445, cache fixes 94187ce .. 03ca1eb (NG logo, Info/Contacts, Latin VDU/KBTU, better kk/ru, always-moving ticker, favicon), redeployed; release tag tsis-01-release |
+| CP5 Launch | 2026-12-08 | 6957110 | — | Deployed to https://nurassyl-galym.infinityfreeapp.com (InfinityFree, HTTPS, headers working); deployed tests T-22–T-26; launch and language screenshots; §9 launch record, §9.3 known fails, reflection; then the user test (§7.4) and its fixes in f50d681 .. 9d11445, cache fixes 94187ce .. 03ca1eb (NG logo, Info/Contacts, Latin VDU/KBTU, better kk/ru, always-moving ticker, favicon), redeployed; then the owner's second round in 30f4cb2 .. f2c418e (gallery as its own page with 14 of my photos, Mail app + Gmail links instead of a mailto that did nothing on Windows, "Диспетчер" / "Перспективный инженер" in ru/kk), redeployed; release tag tsis-01-release |
 
 ---
 
@@ -146,8 +146,8 @@ language version exists (`n/a` for an image without text).
 | Running ticker (name, major, languages, Astana → Kaunas → Almaty) | yes | yes | yes | My own facts | My own text |
 | Lineup: VDU & KBTU student, Amazon dispatch, DevOps, Head of SITE Senate, … | yes | yes | yes | My own roles | My own text |
 | Projects & Awards: SAT, IELTS, Elbasy Medali, MCG Education, Guide For Applicants, Horrors of Innocent | yes | yes | yes | My own results and projects | My own text; no certificate files published |
-| Gallery: up to 9 photographs | n/a | n/a | n/a | Taken by me / of me, chosen by me | My own photos; nobody else recognisable without permission |
-| Gallery captions (what · where · year) | yes | yes | yes | Written by me | My own text |
+| Gallery: 14 photographs (travels, Almaty, school years, childhood) | n/a | n/a | n/a | Photos of me from my own phone, chosen by me | My own photos; strangers only small in the background; two photos with friends are not published until they agree |
+| Gallery captions (what · where) and alt texts | yes | yes | yes | Written with Claude from my list of places, checked by me | My own text |
 | Contact: GitHub username and public e-mail; contact form labels and messages | yes | yes | yes | My own accounts | My own text |
 | Privacy page and "How this site was made" | yes | yes | yes | Written with Claude, checked by me | My own text |
 | Fonts: Rubik Mono One, Rubik, IBM Plex Mono | n/a | n/a | n/a | Google Fonts (Hubert & Fischer; IBM) | SIL Open Font License 1.1 |
@@ -171,7 +171,7 @@ language version exists (`n/a` for an image without text).
 | Home address | omitted | Not needed, a safety risk |
 | University grades, GPA, transcripts, certificates as files | omitted | Forbidden by the brief |
 | Date of birth, age | omitted | Not needed for a portfolio |
-| Photos of other people | omitted | Only photos where nobody else is recognisable, unless they agree |
+| Photos with friends (a group photo, a photo with one friend) | omitted | Sent for the gallery, but not published until the friends agree (§3.2 rule: permission first) |
 | Location data inside photos (EXIF/GPS) | omitted | Removed from every photo before upload |
 
 ### 3.3 Privacy and ethical risks
@@ -204,8 +204,9 @@ needed for any of this. The e-mail is one I control and can replace if it attrac
 ├── #top                hero: name, introduction, motto sticker, spoken languages
 ├── #info               roles (study, work, leadership); was #lineup until the user test
 ├── #projects           Projects & Awards: 6 cards
-├── #gallery            9 photographs with captions
+├── #gallery            preview: 3 photographs + button "Open the gallery"
 └── #contact            "door policy" text, contact form, GitHub, e-mail
+/gallery.html           all photographs with captions (added after the user test)
 /privacy.html           privacy statement + how this site was made (AI disclosure)
 /404.html               not found (served by .htaccess ErrorDocument)
 every page: ?lang=kk | ?lang=ru | ?lang=en  (the same page in another language)
@@ -227,7 +228,7 @@ every page: ?lang=kk | ?lang=ru | ?lang=en  (the same page in another language)
 
 | | |
 | --- | --- |
-| Page or component structure | Three static HTML pages (`index.html`, `privacy.html`, `404.html`) that share one stylesheet `assets/css/style.css`, one translation engine `assets/js/i18n.js`, the page behaviour `assets/js/main.js` (contact form, gallery) and the gallery data `assets/js/gallery.js` |
+| Page or component structure | Four static HTML pages (`index.html`, `gallery.html`, `privacy.html`, `404.html`) that share one stylesheet `assets/css/style.css`, one translation engine `assets/js/i18n.js`, the page behaviour `assets/js/main.js` (contact form, gallery) and the gallery data `assets/js/gallery.js` (file, size, alt and caption per language) |
 | Navigation | A top bar with anchor links to the four sections of the home page, a skip link, a footer link to the privacy page; inner pages link back to the home sections (`index.html#projects`) |
 | Language switching | Every text element carries `data-i18n="key"`; `lang/kk.js`, `lang/ru.js`, `lang/en.js` hold one object each with the same keys. `i18n.js` picks the language (`?lang=` → saved choice → browser language → English), fills the texts, sets `<html lang>`, the title and the meta description, and rewrites the KK / RU / EN links to the same path and `#hash` with another `?lang=`, so the visitor stays on the same page and section |
 | Storage | No database and no server code. Only the chosen language code is kept in the visitor's own `localStorage`; the contact form sends nothing to a server, it opens the visitor's mail app (`mailto:`) |
@@ -314,7 +315,7 @@ first four each at least once. Use the columns of your three languages.
 | Menu: info | navigation | Ақпарат | Инфо | Info |
 | Skip link | navigation | Мазмұнға өту | Перейти к содержимому | Skip to content |
 | Footer link | navigation | Құпиялылық және сайт қалай жасалды | Конфиденциальность и как сделан сайт | Privacy & how this site was made |
-| Form button | button | Поштада ашу | Открыть в почте | Open in my mail app |
+| Form button | button | Хатты дайындау | Подготовить письмо | Prepare the message |
 | Empty name | validation | Атыңызды жазыңыз. | Введите ваше имя. | Please enter your name. |
 | Wrong e-mail | validation | Дұрыс e-mail жазыңыз, мысалы name@example.com. | Введите корректный e-mail, например name@example.com. | Enter a valid e-mail, for example name@example.com. |
 | Short message | validation | Хабарлама тым қысқа (кемінде 10 таңба). | Сообщение слишком короткое (минимум 10 символов). | The message is too short (at least 10 characters). |
@@ -365,7 +366,7 @@ T-12 failed (see §8.3 and ai-evidence Exchanges 4–5). The table shows the run
 
 | ID | Category | Steps | Expected | Observed | Result | Environment |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | navigation | Click Lineup, Projects, Gallery, Contact in the top bar | Each section scrolls to the top | 4/4 sections at top (< 5 px) | PASS | local, Chromium 158, 1440×900 |
+| T-01 | navigation | Click Info, Projects & Awards, Contacts, then Gallery in the top bar | Sections scroll to the top; Gallery opens gallery.html | 3/3 sections at top (< 5 px); gallery.html with 14 photos | PASS | local, Chromium 158, 1440×900 |
 | T-02 | language switching | Open privacy.html?lang=en, click KK | Same page, lang="kk", Kazakh title | /privacy.html?lang=kk, lang="kk", "Құпиялылық және сайт қалай жасалды — Нұрасыл Ғалым" | PASS | local, Chromium 158 |
 | T-03 | language switching | Open index.html#projects, click RU | Link keeps #projects, heading in Russian | href /index.html?lang=ru#projects, "Проекты и награды" | PASS | local, Chromium 158 |
 | T-04 | language switching | Choose kk, then open privacy.html with no ?lang | Opens in Kazakh | lang="kk" | PASS | local, Chromium 158 |
@@ -375,7 +376,7 @@ T-12 failed (see §8.3 and ai-evidence Exchanges 4–5). The table shows the run
 | T-08 | navigation | Read the 6 project cards in kk/ru/en | 6 cards, 4 filled parts each | 6 × 4 filled in all languages | PASS | local, Chromium 158 |
 | T-09 | forms | Kazakh page, submit the empty form | Kazakh error, focus on Name, no mail app | "Атыңызды жазыңыз.", focus #name | PASS | local, Chromium 158 |
 | T-10 | forms | Russian page: e-mail "not-an-email", message of 1001 characters | Two Russian errors | "Введите корректный e-mail…" / "Сообщение слишком длинное…" | PASS | local, Chromium 158 |
-| T-11 | forms | Valid name, e-mail, message; submit | mailto: to my address with subject and body; confirmation | mailto:nurassylg123@gmail.com?subject=Message%20from%20your%20website&…; status shown (FAIL on the first output: URL not observable) | PASS | local, Chromium 158 |
+| T-11 | forms | Valid name, e-mail, message; submit | A "Mail app" (mailto:) and a "Gmail" link with my address, subject and body appear; confirmation | mailto:nurassylg123@gmail.com?subject=…&body=Hello%2C…; Gmail compose link; "Your message is ready…" (first output: FAIL, URL not observable; after launch my own test showed the mail app did not open on Windows without a default mail app → the two links) | PASS | local, Chromium 158 |
 | T-12 | accessibility | axe-core 4.14.1 on 3 pages × 3 languages | 0 serious/critical | 0 violations of any level (first output: 9 × serious label-content-name-mismatch) | PASS | local, Chromium 158 |
 | T-13 | accessibility | Keyboard only: Tab from the top to the submit button | Skip link first, visible focus | skip link first; 13 stops with outline; submit reached | PASS | local, Chromium 158 |
 | T-14 | links | Request every internal href/src of index and privacy | 200; externals only GitHub, mailto, Google Fonts | 15 internal URLs → 200 | PASS | local, Chromium 158 |
@@ -498,7 +499,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | 7 | Refactoring agent: open the mailto through `window.open(url, "_self")` and a `buildMailto()` function | accepted | Same behaviour for visitors, and the URL becomes testable | T-11 FAIL → PASS |
 | 8 | Review #6: self-host the fonts instead of Google Fonts | rejected | The visitor's request to Google is disclosed on the privacy page; self-hosting adds binary font files for a small gain; decision 4 in §4.4 | privacy page text "The fonts come from Google Fonts…" |
 | 9 | Review #8: remove the repeated header/footer markup in the three pages | rejected | Without a build step the only way is JavaScript templating, which would hide the navigation when JS is off; three short static pages are simpler to read | design decision 3 in §4.4; T-17 needs static navigation |
-| 10 | Review #5: render only filled gallery frames | rejected | The 9-frame wall is the approved design; my photos are added after launch; the "being added" line was removed after the user test | `gallery.js`; FR-04 |
+| 10 | Review #5: render only filled gallery frames | rejected | The frame wall is the approved design; later the gallery moved to its own page with my 14 photos, so the empty frames are gone | `gallery.html`, `gallery.js`; FR-04 |
 
 ---
 
@@ -509,11 +510,11 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://nurassyl-galym.infinityfreeapp.com |
-| Final commit | 03ca1eb (the site files in `htdocs/` are exactly `tsis-01/site/` of this commit, without `tools/`, `README.md`, `AGENTS.md`) |
+| Final commit | f2c418e (the site files in `htdocs/` are exactly `tsis-01/site/` of this commit, without `tools/`, `README.md`, `AGENTS.md`) |
 | Release tag | tsis-01-release |
 | Launch date | 2026-12-08 |
 | Hosting limitations | InfinityFree free plan: a JavaScript anti-bot check on the first visit (adds `?i=1` to the address), so command-line tools like curl get no page; no server e-mail (the form uses `mailto:`); new subdomains can take up to 72 h to resolve everywhere; the host sends `max-age` of 30 days for every file, so CSS/JS/icons carry `?v=2` and `.htaccess` adds `no-cache` for pages (found after the first redeploy, when a cached `en.js` showed the raw key `nav.info`) |
-| Known limitations | Gallery photos not added yet (9 empty frames); the ticker always moves (no pause control: a WCAG 2.2.2 risk I accepted for the design); automated tests ran in Chromium only; fonts come from Google |
+| Known limitations | Photo captions have no years; two photos with friends wait for their permission; the ticker always moves (no pause control: a WCAG 2.2.2 risk I accepted for the design); automated tests ran in Chromium only; fonts come from Google |
 
 ### 9.2 Checks on the deployed site
 
@@ -523,7 +524,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | --- | --- | --- |
 | Every language | PASS | kk, ru, en on the public URL: `<html lang>`, titles and texts switch, the switch keeps the page and #hash (T-25); screenshots `evidence/lang-kk.jpg`, `lang-ru.jpg`, `lang-en.jpg` |
 | Every navigation path | PASS | 4 menu anchors scroll to their sections, privacy link, 404 → home, http → https (T-22, T-26) |
-| Every asset (images, fonts, styles) | PASS | CSS, 4 JS files, 3 language files → 200; Google Fonts load (Kazakh letters checked); no images yet (T-23, T-25) |
+| Every asset (images, fonts, styles) | PASS | 4 pages, CSS, 4 JS files, 3 language files, 2 icons and 14 gallery photos → 200; Google Fonts load (Kazakh letters checked) (T-23, T-25) |
 | Every form | PASS | the contact form shows the Kazakh error on empty submit on the public URL; the mailto step was tested locally (T-11, T-20) because opening a mail app cannot be checked in the browser tools |
 | Mobile layout | PASS | 375×812 on the public URL: no sideways scroll, menu wraps to two rows (T-26); `evidence/launch-mobile.jpg` |
 
@@ -558,7 +559,7 @@ What I verified myself: every fact on the page, the three translations, the lang
 
 The user test was humbling. A classmate opened it on a Windows laptop and the moving line at the top just stood still. My own CSS stopped it, because Windows had animation effects off. They also didn't get what "Lineup" and "Door policy" meant, so they became Info and Contacts.
 
-What's still not good enough. The gallery has no photos yet; nine striped frames look like the design but not like a portfolio. The tests run in Chromium only, so Firefox and Safari are checked by hand at most. Google Fonts means every visitor's browser talks to Google, which I disclosed but don't love. And I used a paid Claude plan instead of free tokens. I had it before the course and bought nothing for this, but it's still not what the brief asked, so I report it as a fail instead of hiding it.
+What's still not good enough. The gallery got my photos only at the very end, the captions have no years, and two photos with friends wait until they say yes. The tests run in Chromium only, so Firefox and Safari are checked by hand at most. Google Fonts means every visitor's browser talks to Google, which I disclosed but don't love. And I used a paid Claude plan instead of free tokens. I had it before the course and bought nothing for this, but it's still not what the brief asked, so I report it as a fail instead of hiding it.
 
 The next improvement is obvious: my own photos with captions in three languages, with location data stripped. After that I'd self-host the fonts and run the tests in more browsers. And I'd write the Kazakh text first next time, not translate into it.
 
