@@ -4,6 +4,7 @@ window.I18N.en = {
   meta: {
     home: { title: "Nurassyl Galym — student, builder, KBTU", description: "Nurassyl Galym studies information systems at KBTU in Almaty. Projects, awards, photos and a way to get in touch." },
     privacy: { title: "Privacy & how this site was made — Nurassyl Galym", description: "What this website publishes, what it does not collect, and how it was made with AI." },
+    gallery: { title: "Gallery — Nurassyl Galym", description: "Photos of Nurassyl Galym: travels across Europe, Almaty and school years." },
     notfound: { title: "404 — page not found — Nurassyl Galym", description: "This page does not exist on Nurassyl Galym's website." }
   },
   ui: { skip: "Skip to content", navMain: "Main", navLang: "Language", home: "NG, Nurassyl Galym, home page" },
@@ -29,14 +30,14 @@ window.I18N.en = {
     p5: { tag: "Project · 2023 – 2025", title: "Guide For Applicants", text: "Helps students from CIS countries apply to universities abroad. Founder, CEO and web designer." },
     p6: { tag: "Project · 2023 – now", title: "Horrors of Innocent", text: "A project for freedom of speech, rights and choice. Founder, CEO and back-end developer." }
   },
-  gallery: { title: "Gallery", count: "9 frames", broken: "This photo could not be loaded." },
+  gallery: { title: "Gallery", photos: "photos", open: "Open the gallery →", broken: "This photo could not be loaded." },
   contact: {
     title: "Contacts",
     text: "No phone number. No home address. E-mail or GitHub, that's it.",
     formTitle: "Write to me",
     name: "Your name", email: "Your e-mail", message: "Message",
-    send: "Open in my mail app",
-    hint: "Nothing is sent to a server: the site opens your own mail app with this text.",
+    send: "Prepare the message",
+    hint: "Nothing is sent to a server: you send the message yourself, from your mail app or Gmail.",
     subject: "Message from your website",
     errName: "Please enter your name.",
     errNameLong: "The name is too long (80 characters at most).",
@@ -44,7 +45,8 @@ window.I18N.en = {
     errShort: "The message is too short (at least 10 characters).",
     errLong: "The message is too long (1000 characters at most).",
     errSummary: "Please correct the marked fields.",
-    ok: "Your mail app is opening. If nothing happens, write to nurassylg123@gmail.com."
+    ok: "Your message is ready. Send it with your mail app or Gmail, or write to nurassylg123@gmail.com.",
+    viaApp: "Mail app", viaGmail: "Gmail"
   },
   footer: { privacy: "Privacy & how this site was made" },
   privacy: {
