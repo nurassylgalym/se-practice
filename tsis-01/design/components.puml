@@ -6,6 +6,7 @@ package "InfinityFree (Apache, HTTPS)" {
   [.htaccess] as HT
   package "pages" {
     [index.html] as IDX
+    [gallery.html] as GALP
     [privacy.html] as PRV
     [404.html] as NF
   }
@@ -14,7 +15,7 @@ package "InfinityFree (Apache, HTTPS)" {
     [js/i18n.js] as I18N
     [js/main.js] as MAIN
     [js/gallery.js] as GAL
-    [img/*.jpg] as IMG
+    [img/gallery/*.jpg] as IMG
   }
   package "lang" {
     [kk.js] as KK
@@ -31,6 +32,9 @@ IDX --> CSS
 PRV --> CSS
 NF --> CSS
 IDX --> I18N
+GALP --> CSS
+GALP --> I18N
+GALP --> MAIN : gallery grid
 PRV --> I18N
 NF --> I18N
 I18N --> KK
@@ -39,6 +43,6 @@ I18N --> EN
 IDX --> MAIN : contact form, ticker
 MAIN --> GAL : gallery data
 GAL --> IMG
-MAIN ..> MAIL : mailto: (no server)
+MAIN ..> MAIL : mailto: or Gmail link (no server)
 CSS ..> GF : Rubik Mono One, Rubik,\nIBM Plex Mono (OFL)
 @enduml
