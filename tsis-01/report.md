@@ -115,6 +115,7 @@ At least one criterion per story, in Given / When / Then:
 | Accessibility pass (skip link, focus, contrast, reduced motion) | US-06, NFR-02, NFR-03 | must | 2 | done |
 | Tests, automated checks, agentic review and its corrections | NFR-02, NFR-05, NFR-07 | must | 2 | done |
 | Gallery page with my own photos (EXIF removed) | FR-04, NFR-04, NFR-06 | should | 3 | done (20 photos, in time order) |
+| Truck Run mini game on its own page (owner request after launch) | NFR-01, NFR-02 | could | after launch | done (T-27) |
 | Deployment on InfinityFree with HTTPS and security headers | NFR-05 | must | 3 | done |
 | Extra language (Turkish) | — | could | later | not planned |
 
@@ -129,7 +130,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP2 Design | 2026-12-08 | 3d55509, 15efacb | — | Sitemap, desktop and mobile wireframes (SVG), sequence diagram of the language switch and component diagram (PlantUML), architecture, 4 design decisions, licences; fonts changed to ones with all Kazakh letters |
 | CP3 Prototype | 2026-12-08 | 4f74af6 | Teacher (Teams, 7 Dec): is a portfolio design OK as a personal site? — "Example you provided is okay" | First AI output committed unchanged: 3 pages, CSS, i18n engine, kk/ru/en texts, contact form, README, AGENTS.md; §5 first prompt |
 | CP4 Quality | 2026-12-08 | 5b675bc .. 21f1fb2 | — | 21 executed tests (16/18 on the first output → 21/21), axe 0 violations, html-validate clean, Lighthouse 100/100/96/100; agentic review with 5 accepted, 2 corrected, 3 rejected; §6–§8 and ai-evidence.md with 6 exchanges |
-| CP5 Launch | 2026-12-08 | 6957110 | — | Deployed to https://nurassyl-galym.infinityfreeapp.com (InfinityFree, HTTPS, headers working); deployed tests T-22–T-26; launch and language screenshots; §9 launch record, §9.3 known fails, reflection; then the user test (§7.4) and its fixes in f50d681 .. 9d11445, cache fixes 94187ce .. 03ca1eb (NG logo, Info/Contacts, Latin VDU/KBTU, better kk/ru, always-moving ticker, favicon), redeployed; then the owner's second round in 30f4cb2 .. 059e6c5 (gallery as its own page with my photos in time order, 20 after the last batch, Mail app + Gmail links instead of a mailto that did nothing on Windows, "Диспетчер" / "Перспективный инженер" in ru/kk), redeployed; release tag tsis-01-release |
+| CP5 Launch | 2026-12-08 | 6957110 | — | Deployed to https://nurassyl-galym.infinityfreeapp.com (InfinityFree, HTTPS, headers working); deployed tests T-22–T-26; launch and language screenshots; §9 launch record, §9.3 known fails, reflection; then the user test (§7.4) and its fixes in f50d681 .. 9d11445, cache fixes 94187ce .. 03ca1eb (NG logo, Info/Contacts, Latin VDU/KBTU, better kk/ru, always-moving ticker, favicon), redeployed; then the owner's second round in 30f4cb2 .. d2080c4 (gallery as its own page with my photos in time order, 20 after the last batch, Mail app + Gmail links instead of a mailto that did nothing on Windows, "Диспетчер" / "Перспективный инженер" in ru/kk, Astana captions, the Truck Run game on game.html with T-27), redeployed; release tag tsis-01-release |
 
 ---
 
@@ -207,6 +208,7 @@ needed for any of this. The e-mail is one I control and can replace if it attrac
 ├── #gallery            preview: 3 photographs + button "Open the gallery"
 └── #contact            "door policy" text, contact form, GitHub, e-mail
 /gallery.html           all photographs with captions (added after the user test)
+/game.html              Truck Run, a small lane game (added at the owner's request after launch)
 /privacy.html           privacy statement + how this site was made (AI disclosure)
 /404.html               not found (served by .htaccess ErrorDocument)
 every page: ?lang=kk | ?lang=ru | ?lang=en  (the same page in another language)
@@ -228,10 +230,10 @@ every page: ?lang=kk | ?lang=ru | ?lang=en  (the same page in another language)
 
 | | |
 | --- | --- |
-| Page or component structure | Four static HTML pages (`index.html`, `gallery.html`, `privacy.html`, `404.html`) that share one stylesheet `assets/css/style.css`, one translation engine `assets/js/i18n.js`, the page behaviour `assets/js/main.js` (contact form, gallery) and the gallery data `assets/js/gallery.js` (file, size, alt and caption per language) |
+| Page or component structure | Five static HTML pages (`index.html`, `gallery.html`, `game.html`, `privacy.html`, `404.html`) that share one stylesheet `assets/css/style.css`, one translation engine `assets/js/i18n.js`, the page behaviour `assets/js/main.js` (contact form, gallery) and the gallery data `assets/js/gallery.js` (file, size, alt and caption per language) and the game `assets/js/game.js` (canvas, keys, buttons and taps) |
 | Navigation | A top bar with anchor links to the four sections of the home page, a skip link, a footer link to the privacy page; inner pages link back to the home sections (`index.html#projects`) |
 | Language switching | Every text element carries `data-i18n="key"`; `lang/kk.js`, `lang/ru.js`, `lang/en.js` hold one object each with the same keys. `i18n.js` picks the language (`?lang=` → saved choice → browser language → English), fills the texts, sets `<html lang>`, the title and the meta description, and rewrites the KK / RU / EN links to the same path and `#hash` with another `?lang=`, so the visitor stays on the same page and section |
-| Storage | No database and no server code. Only the chosen language code is kept in the visitor's own `localStorage`; the contact form sends nothing to a server, it opens the visitor's mail app (`mailto:`) |
+| Storage | No database and no server code. Only the chosen language code and the best game distance are kept in the visitor's own `localStorage`; the contact form sends nothing to a server, it opens the visitor's mail app (`mailto:`) |
 
 ### 4.4 Design decisions
 
@@ -329,7 +331,7 @@ first four each at least once. Use the columns of your three languages.
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | Claude (claude-opus-5-5) drafted all three files from my English and Russian texts; I read `lang/kk.js` and `lang/ru.js` line by line against `lang/en.js` before launch. `tools/check-i18n.js` proves the three files have the same 83 keys, no empty value, and that every `data-i18n` key in the pages exists |
+| How I reviewed the translations (and which tools assisted) | Claude (claude-opus-5-5) drafted all three files from my English and Russian texts; I read `lang/kk.js` and `lang/ru.js` line by line against `lang/en.js` before launch. `tools/check-i18n.js` proves the three files have the same keys (83 at launch, 103 now), no empty value, and that every `data-i18n` key in the pages exists |
 | How the switch keeps the visitor on the same page | `i18n.js` rewrites each KK / RU / EN link to `location.pathname + "?lang=xx" + location.hash`, so `privacy.html#…` stays `privacy.html#…`; the hash is updated on `hashchange`; tests T-02, T-03 |
 | `lang` attribute per language | `<html lang="kk">`, `<html lang="ru">`, `<html lang="en">` set on every page by `i18n.js` (English in the static HTML); each switch link also has `lang` and `hreflang` |
 | UTF-8 and Kazakh letters checked on the deployed site | `<meta charset="utf-8">` on every page; files saved as UTF-8; Kazakh letters ә ғ қ ң ө ұ ү һ і render in Rubik and IBM Plex Mono (font coverage checked with fontTools); on the public URL: see §9.2 |
@@ -387,6 +389,7 @@ T-12 failed (see §8.3 and ai-evidence Exchanges 4–5). The table shows the run
 | T-19 | navigation | Footer Privacy link from index in kk/ru/en | privacy.html in the same language | three headings in kk, ru, en | PASS | local, Chromium 158 |
 | T-20 | forms | Kazakh text in the form; then 404 → home link | Kazakh survives encoding; home in kk | subject and body intact; home in "kk" | PASS | local, Chromium 158 |
 | T-21 | browser compatibility | iPhone 13 and Pixel 7 profiles: layout + switch | Fits; switch works | both OK (engine is Chromium only) | PASS | local, Chromium 158 |
+| T-27 | game | game.html (ru): Start, ← and → , let a car hit the truck, reload | Start screen closes; crash shows the distance; best distance kept after reload; no page errors | "Авария! Ты проехал 0.2 км.", best 0.2 km after reload, 0 page errors | PASS | local, Chromium 158 |
 | T-22 | deployed-site | Open http://nurassyl-galym.infinityfreeapp.com/privacy.html | Ends on HTTPS, same page | https: /privacy.html | PASS | public URL, Chrome on Windows (my laptop) |
 | T-23 | deployed-site | Fetch every page and asset on the public URL; /no/such/page | 200 for each file; 404 for the missing page | 5 pages + 7 assets → 200; /no/such/page → 404 with the 404 page | PASS | public URL, Chrome on Windows |
 | T-24 | deployed-site | Read the response headers of /index.html | HSTS, CSP, nosniff, DENY, Referrer-Policy, Permissions-Policy present | all six present with the values of .htaccess | PASS | public URL, Chrome on Windows |
@@ -399,15 +402,15 @@ The tool, what it checked, and its real output or score.
 
 | Tool | What it checked | Result |
 | --- | --- | --- |
-| Playwright e2e (`site/tools/e2e-tests.js`) | 21 tests above | 21/21 PASS (first output: 16/18) |
-| axe-core 4.14.1 (inside T-12) | WCAG rules on 3 pages × 3 languages | 0 violations (first output: 9 serious) |
+| Playwright e2e (`site/tools/e2e-tests.js`) | 22 local tests above (T-01–T-21, T-27) | 22/22 PASS (first output: 16/18; T-27 added with the game) |
+| axe-core 4.14.1 (inside T-12) | WCAG rules on every page × 3 languages (4 pages + 404 since the gallery and game pages) | 0 violations (first output: 9 serious) |
 | html-validate 10 (recommended rules) | HTML of index, privacy, 404 | first run 3 errors (`doctype-style`: lowercase doctype), fixed; second run 0 problems |
 | Lighthouse 13 (mobile and desktop presets), index.html?lang=kk, local | performance, accessibility, best practices, SEO | mobile 100 / 100 / 96 / 100; desktop 100 / 100 / 96 / 100 |
-| `tools/check-i18n.js` | same keys in kk, ru, en; no empty texts; page keys exist | OK: 83 keys |
+| `tools/check-i18n.js` | same keys in kk, ru, en; no empty texts; page keys exist | OK: 83 keys at launch; 103 after the gallery and game pages |
 
 ```text
 $ node tools/check-i18n.js
-OK: 83 keys in kk, ru, en; all page keys exist
+OK: 103 keys in kk, ru, en; all page keys exist      (83 at launch)
 
 $ npx html-validate index.html privacy.html 404.html      (first run)
 index.html    1:1  error  DOCTYPE should be uppercase  doctype-style
@@ -424,7 +427,7 @@ Best Practices 96: errors-in-console — the test machine cannot reach Google Fo
 requests failed; total page weight 48 KiB, LCP 1.4 s (mobile)
 
 $ node tools/e2e-tests.js
-21/21 PASS   (local server, Chromium 158.0.8127.107)
+22/22 PASS   (local server, Chromium 158.0.8127.107)
 ```
 
 ### 7.4 Manual user test
@@ -510,7 +513,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://nurassyl-galym.infinityfreeapp.com |
-| Final commit | 059e6c5 (the site files in `htdocs/` are exactly `tsis-01/site/` of this commit, without `tools/`, `README.md`, `AGENTS.md`) |
+| Final commit | d2080c4 (the site files in `htdocs/` are exactly `tsis-01/site/` of this commit, without `tools/`, `README.md`, `AGENTS.md`) |
 | Release tag | tsis-01-release |
 | Launch date | 2026-12-08 |
 | Hosting limitations | InfinityFree free plan: a JavaScript anti-bot check on the first visit (adds `?i=1` to the address), so command-line tools like curl get no page; no server e-mail (the form uses `mailto:`); new subdomains can take up to 72 h to resolve everywhere; the host sends `max-age` of 30 days for every file, so CSS/JS/icons carry `?v=2` and `.htaccess` adds `no-cache` for pages (found after the first redeploy, when a cached `en.js` showed the raw key `nav.info`) |
