@@ -1,12 +1,14 @@
 # Nurassyl Galym — personal website (TSIS 01)
 
 A small static portfolio in **Kazakh, Russian and English**: hero, lineup, projects & awards,
-gallery, contact form, privacy page and a 404 page. Design: the "Berlin" poster-wall concept.
+gallery page, a small truck game, contact form, privacy page and a 404 page. Design: the "Berlin" poster-wall concept.
 
 ## Structure
 
 ```
 index.html            home page (all sections)
+gallery.html          all gallery photos, oldest first
+game.html             Truck Run: change lanes, dodge the cars
 privacy.html          privacy statement + how the site was made
 404.html              not-found page (absolute paths: it is served for any missing URL)
 .htaccess             HTTPS redirect, ErrorDocument 404, security headers (InfinityFree/Apache)
@@ -15,6 +17,7 @@ assets/css/style.css  the only stylesheet
 assets/js/i18n.js     picks the language, fills [data-i18n] elements, builds the KK/RU/EN links
 assets/js/main.js     gallery rendering and contact-form validation
 assets/js/gallery.js  the list of gallery photos (src, alt, caption per language)
+assets/js/game.js     the Truck Run game (canvas; best distance kept in localStorage)
 assets/img/           compressed photos (no EXIF)
 tools/check-i18n.js   checks that the three language files have the same keys
 ```
@@ -45,7 +48,7 @@ node tools/check-i18n.js        # same keys in kk / ru / en, every data-i18n key
 
 1. Resize to max 1600 px on the long side, JPG quality ~80, under 350 KB.
 2. Remove metadata (EXIF/GPS), e.g. `exiftool -all= photo.jpg`.
-3. Put it in `assets/img/` and fill its entry in `assets/js/gallery.js` (alt + caption in kk, ru, en).
+3. Put it in `assets/img/gallery/` and fill its entry in `assets/js/gallery.js` (alt + caption in kk, ru, en).
 
 ## Licences of reused parts
 

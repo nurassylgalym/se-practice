@@ -2,8 +2,8 @@
 
 ## Scope
 
-Personal portfolio of Nurassyl Galym (TSIS 01, KBTU). Static site: `index.html`, `privacy.html`,
-`404.html`. Three languages: kk, ru, en. Hosted on InfinityFree (Apache, static files + `.htaccess`).
+Personal portfolio of Nurassyl Galym (TSIS 01, KBTU). Static site: `index.html`, `gallery.html`, `game.html`,
+`privacy.html`, `404.html`. Three languages: kk, ru, en. Hosted on InfinityFree (Apache, static files + `.htaccess`).
 Out of scope: login, database, server-side code, analytics, cookies, frameworks, build tools.
 
 ## Commands
@@ -20,7 +20,7 @@ Out of scope: login, database, server-side code, analytics, cookies, frameworks,
   no-JavaScript fallback and must equal `lang/en.js`.
 - Attributes are translated with `data-i18n-attr="aria-label:key"`.
 - Build DOM with `createElement` / `textContent`; never `innerHTML` with user input.
-- Cache: InfinityFree caches CSS/JS/images for 30 days, so every changed asset needs a new `?v=N` in the three pages' links.
+- Cache: InfinityFree caches CSS/JS/images for 30 days, so every changed asset needs a new `?v=N` in every page's links.
 - CSS: BEM-like class names (`block__element--modifier`), colours only through the `:root` variables.
 - Accessibility: semantic elements, labels for inputs, `alt` on every image, visible focus,
   touch targets ≥ 44 px, honour `prefers-reduced-motion`.
