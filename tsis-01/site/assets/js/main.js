@@ -8,15 +8,15 @@
   const local = (texts) => texts?.[lang] || texts?.en || "";
 
   // ---------- Gallery ----------
-  // <div id="gallery-grid" data-limit="3"> shows the 3 newest photos (the end of the list), newest first;
-  // without data-limit, all of them in order. The number on a photo is its place in the whole list.
+  // <div id="gallery-grid" data-photos="a.jpg b.jpg"> shows only those photos, in that order (the home page);
+  // without data-photos, all of them in time order. The number on a photo is its place in the whole list.
   function renderGallery() {
     const grid = document.getElementById("gallery-grid");
     if (!grid) return;
 
     const all = window.GALLERY || [];
-    const limit = Number(grid.dataset.limit);
-    const photos = limit ? all.slice(-limit).reverse() : all;
+    const picked = grid.dataset.photos ? grid.dataset.photos.split(" ") : null;
+    const photos = picked ? picked.map((file) => all.find((p) => p.src.endsWith(`/${file}`))).filter(Boolean) : all;
 
     photos.forEach((photo) => {
       const figure = document.createElement("figure");

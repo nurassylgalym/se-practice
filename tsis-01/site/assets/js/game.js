@@ -16,12 +16,12 @@
   const H = canvas.height;             // 560
   const LANES = 3;
   const LANE_W = W / LANES;
-  const TRUCK = { w: 64, h: 128, y: H - 150 };
-  const CAR = { w: 56, h: 92 };
-  const START_SPEED = 260;             // pixels per second
-  const MAX_SPEED = 720;
-  const SPEED_UP = 8;                  // pixels per second, every second
-  const ROW_GAP = 250;                 // road travelled between two rows of cars
+  const TRUCK = { w: 58, h: 104, y: H - 130 };
+  const CAR = { w: 50, h: 80 };
+  const START_SPEED = 230;             // pixels per second
+  const MAX_SPEED = 560;
+  const SPEED_UP = 5;                  // pixels per second, every second
+  const ROW_GAP = 380;                 // road travelled between two rows of cars (at least)
   const PIXELS_PER_KM = 4000;          // only for the score shown to the player
   const COLORS = { road: "#1b1b1b", line: "#d6d6d1", acid: "#d4ff1f", ink: "#0a0a0a", cars: ["#d6d6d1", "#ffffff", "#8a8a85"] };
 
@@ -29,6 +29,7 @@
   let state;              // "ready" | "playing" | "over"
   let truckLane, truckX;  // the lane the truck goes to, and where it is drawn now
   let cars, speed, distance, nextRow, lineOffset, lastTime;
+  let freeLanes;          // lanes the last row of cars left open
   let best = readBest();
 
   const laneCenter = (lane) => lane * LANE_W + LANE_W / 2;
@@ -41,6 +42,7 @@
     speed = START_SPEED;
     distance = 0;
     nextRow = 300;
+    freeLanes = [0, 1, 2];
     lineOffset = 0;
   }
 
@@ -78,10 +80,19 @@
     truckLane = Math.min(LANES - 1, Math.max(0, truckLane + step));
   }
 
-  // A row of cars blocks one or two lanes, never all three.
+  // A row of cars blocks one lane, sometimes two, never all three.
+  // Two blocked lanes never come twice in a row, and their open lane was also open in the row before,
+  // so there is always a way through.
   function addRow() {
-    const blocked = Math.random() < 0.3 ? 2 : 1;
-    const lanes = [0, 1, 2].sort(() => Math.random() - 0.5).slice(0, blocked);
+    let open;
+    if (freeLanes.length > 1 && Math.random() < 0.25) {
+      open = [freeLanes[Math.floor(Math.random() * freeLanes.length)]];
+    } else {
+      const blockedLane = Math.floor(Math.random() * LANES);
+      open = [0, 1, 2].filter((lane) => lane !== blockedLane);
+    }
+    freeLanes = open;
+    const lanes = [0, 1, 2].filter((lane) => !open.includes(lane));
     for (const lane of lanes) {
       cars.push({ lane, y: -CAR.h, color: COLORS.cars[Math.floor(Math.random() * COLORS.cars.length)] });
     }
@@ -94,22 +105,22 @@
     speed = Math.min(MAX_SPEED, speed + SPEED_UP * seconds);
 
     nextRow -= step;
-    if (nextRow <= 0) { addRow(); nextRow = ROW_GAP; }
+    if (nextRow <= 0) { addRow(); nextRow = Math.max(ROW_GAP, speed * 1.1); } // about a second between rows
 
     for (const car of cars) car.y += step;
     cars = cars.filter((car) => car.y < H);
 
     // Slide to the chosen lane instead of jumping.
-    truckX += (laneCenter(truckLane) - truckX) * Math.min(1, seconds * 14);
+    truckX += (laneCenter(truckLane) - truckX) * Math.min(1, seconds * 18);
 
     if (cars.some(hitsTruck)) gameOver();
   }
 
-  // Boxes overlap, with 6 px of mercy on every side.
+  // Boxes overlap, with 10 px of mercy on every side.
   function hitsTruck(car) {
     const carX = laneCenter(car.lane);
-    return Math.abs(carX - truckX) < (CAR.w + TRUCK.w) / 2 - 6 &&
-           car.y + CAR.h - 6 > TRUCK.y && car.y + 6 < TRUCK.y + TRUCK.h;
+    return Math.abs(carX - truckX) < (CAR.w + TRUCK.w) / 2 - 10 &&
+           car.y + CAR.h - 10 > TRUCK.y && car.y + 10 < TRUCK.y + TRUCK.h;
   }
 
   function loop(now) {
@@ -156,7 +167,7 @@
     ctx.strokeRect(left + 2, y + 42, TRUCK.w - 4, TRUCK.h - 44);
     ctx.fillStyle = COLORS.ink;
     ctx.font = "16px 'Rubik Mono One', sans-serif";
-    ctx.fillText("NG", left + 14, y + 92);
+    ctx.fillText("NG", left + 11, y + 80);
   }
 
   function drawCar(x, y, color) {

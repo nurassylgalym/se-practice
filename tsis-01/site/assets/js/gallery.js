@@ -1,4 +1,4 @@
-// Gallery photos, oldest first (childhood, school, then the trips in the order I made them). The home page shows the newest three, gallery.html shows all.
+// Gallery photos, oldest first (childhood, school, then the trips in the order I made them). The home page shows the three named in index.html (data-photos), gallery.html shows all.
 // Add a photo: resize to 1400 px max, remove EXIF/GPS, put it in assets/img/gallery/,
 // then add an entry with its size in pixels and alt and caption in kk, ru and en (tools/check-i18n.js checks that).
 const photo = (file, width, height, alt, caption) => ({ src: `assets/img/gallery/${file}`, width, height, alt, caption });
