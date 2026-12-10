@@ -1,4 +1,4 @@
-// Gallery photos, oldest first (childhood, school, then the trips in the order I made them). The home page shows the first three, gallery.html shows all.
+// Gallery photos, oldest first (childhood, school, then the trips in the order I made them). The home page shows the newest three, gallery.html shows all.
 // Add a photo: resize to 1400 px max, remove EXIF/GPS, put it in assets/img/gallery/,
 // then add an entry with its size in pixels and alt and caption in kk, ru and en (tools/check-i18n.js checks that).
 const photo = (file, width, height, alt, caption) => ({ src: `assets/img/gallery/${file}`, width, height, alt, caption });
@@ -6,17 +6,17 @@ const photo = (file, width, height, alt, caption) => ({ src: `assets/img/gallery
 window.GALLERY = [
   photo("01-childhood.jpg", 160, 120,
     { en: "Nurassyl as a little child making a funny face", ru: "Нурасыл в детстве корчит рожицу", kk: "Нұрасыл бала кезінде күлкілі бет жасап тұр" },
-    { en: "Where it all started", ru: "С чего всё началось", kk: "Бәрі осыдан басталды" }),
+    { en: "Childhood · Astana", ru: "Детство · Астана", kk: "Балалық шақ · Астана" }),
   photo("02-school.jpg", 720, 1280,
     { en: "Young Nurassyl in a school suit in the school hall", ru: "Маленький Нурасыл в школьном костюме в холле школы", kk: "Кішкентай Нұрасыл мектеп формасымен мектеп холында" },
-    { en: "KTL 7th grade", ru: "KTL, 7 класс", kk: "KTL, 7-сынып" }),
+    { en: "KTL 7th grade · Astana", ru: "KTL, 7 класс · Астана", kk: "KTL, 7-сынып · Астана" }),
   photo("03-school-days.jpg", 960, 1280,
     { en: "Young Nurassyl smiling and pointing at his head", ru: "Маленький Нурасыл улыбается и показывает на голову", kk: "Кішкентай Нұрасыл күліп, басын нұсқап тұр" },
-    { en: "KTL years", ru: "Годы в KTL", kk: "KTL жылдары" }),
+    { en: "KTL years · Astana", ru: "Годы в KTL · Астана", kk: "KTL жылдары · Астана" }),
   // Published with the permission of the four friends in the photo.
   photo("03b-friends.jpg", 1280, 1280,
     { en: "Nurassyl with four school friends in suits by a white fence in summer", ru: "Нурасыл с четырьмя школьными друзьями в костюмах у белой ограды летом", kk: "Нұрасыл төрт мектеп досымен жазда ақ қоршаудың жанында" },
-    { en: "With friends", ru: "С друзьями", kk: "Достармен" }),
+    { en: "KTL graduation · Astana", ru: "Выпускной KTL · Астана", kk: "KTL бітіру кеші · Астана" }),
   photo("04-almaty.jpg", 787, 1400,
     { en: "Nurassyl in a white shirt on a lawn, green mountains behind", ru: "Нурасыл в белой рубашке на газоне, позади зелёные горы", kk: "Нұрасыл ақ жейдемен көгалда, артында жасыл таулар" },
     { en: "In the mountains · Almaty", ru: "В горах · Алматы", kk: "Тауда · Алматы" }),
