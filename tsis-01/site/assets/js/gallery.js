@@ -1,9 +1,49 @@
-// Gallery photos, in display order (9 frames). Add a photo by filling in an entry:
-//   { src: "assets/img/01.jpg", alt: { kk, ru, en }, caption: { kk, ru, en } }
-// An empty frame ({}) is shown until its photo is added.
-// Before adding a photo: resize to 1600 px max, under 350 KB, remove EXIF/GPS (see README.md).
+// Gallery photos, in display order. The home page shows the first three, gallery.html shows all.
+// Add a photo: resize to 1400 px max, remove EXIF/GPS, put it in assets/img/gallery/,
+// then add an entry with its size in pixels and alt and caption in kk, ru and en (tools/check-i18n.js checks that).
+const photo = (file, width, height, alt, caption) => ({ src: `assets/img/gallery/${file}`, width, height, alt, caption });
+
 window.GALLERY = [
-  {}, {}, {},
-  {}, {}, {},
-  {}, {}, {}
+  photo("01-paris.jpg", 1400, 1050,
+    { en: "Nurassyl on a bridge over the Seine, the Eiffel Tower behind him", ru: "Нурасыл на мосту через Сену, позади Эйфелева башня", kk: "Нұрасыл Сена өзенінің көпірінде, артында Эйфель мұнарасы" },
+    { en: "Eiffel Tower · Paris", ru: "Эйфелева башня · Париж", kk: "Эйфель мұнарасы · Париж" }),
+  photo("02-budapest.jpg", 1400, 1050,
+    { en: "Nurassyl resting against a column on Gellért Hill above the Danube", ru: "Нурасыл отдыхает у колонны на холме Геллерт над Дунаем", kk: "Нұрасыл Дунай үстіндегі Геллерт төбесінде бағанға сүйеніп отыр" },
+    { en: "Gellért Hill · Budapest", ru: "Холм Геллерт · Будапешт", kk: "Геллерт төбесі · Будапешт" }),
+  photo("03-vienna.jpg", 1050, 1400,
+    { en: "Nurassyl at night in front of the lit Vienna State Opera", ru: "Нурасыл ночью у освещённой Венской оперы", kk: "Нұрасыл түнде жарықтандырылған Вена операсының алдында" },
+    { en: "State Opera at night · Vienna", ru: "Опера ночью · Вена", kk: "Түнгі опера · Вена" }),
+  photo("04-prague.jpg", 1050, 1400,
+    { en: "Nurassyl with a Kafka book next to the mirrored head of Kafka", ru: "Нурасыл с книгой Кафки у зеркальной головы Кафки", kk: "Нұрасыл Кафканың кітабымен, Кафканың айна басының жанында" },
+    { en: "Kafka's head · Prague", ru: "Голова Кафки · Прага", kk: "Кафканың басы · Прага" }),
+  photo("05-berlin.jpg", 1400, 1050,
+    { en: "Nurassyl in front of a famous mural on the East Side Gallery", ru: "Нурасыл у знаменитого граффити на East Side Gallery", kk: "Нұрасыл East Side Gallery-дегі әйгілі суреттің алдында" },
+    { en: "East Side Gallery · Berlin", ru: "East Side Gallery · Берлин", kk: "East Side Gallery · Берлин" }),
+  photo("06-frankfurt.jpg", 1400, 1050,
+    { en: "Nurassyl smiling on a bridge, the Frankfurt skyline and cathedral behind", ru: "Нурасыл улыбается на мосту, позади небоскрёбы и собор Франкфурта", kk: "Нұрасыл көпірде күліп тұр, артында Франкфурттың зәулім үйлері мен соборы" },
+    { en: "On the Main · Frankfurt", ru: "На Майне · Франкфурт", kk: "Майн өзенінде · Франкфурт" }),
+  photo("07-dortmund.jpg", 1050, 1400,
+    { en: "Nurassyl holding a Borussia Dortmund shirt outside the stadium", ru: "Нурасыл с футболкой Боруссии у стадиона в Дортмунде", kk: "Нұрасыл стадион алдында Боруссия жейдесін ұстап тұр" },
+    { en: "Signal Iduna Park · Dortmund", ru: "Signal Iduna Park · Дортмунд", kk: "Signal Iduna Park · Дортмунд" }),
+  photo("08-cologne.jpg", 1050, 1400,
+    { en: "Nurassyl at night below the lit towers of Cologne Cathedral", ru: "Нурасыл ночью под освещёнными башнями Кёльнского собора", kk: "Нұрасыл түнде Кёльн соборының жарықтандырылған мұнараларының астында" },
+    { en: "Cathedral at night · Cologne", ru: "Собор ночью · Кёльн", kk: "Түнгі собор · Кёльн" }),
+  photo("09-warsaw.jpg", 1400, 787,
+    { en: "Nurassyl in a black coat and scarf on a winter street", ru: "Нурасыл в чёрной куртке и шарфе на зимней улице", kk: "Нұрасыл қысқы көшеде қара күрте мен шарфта" },
+    { en: "Winter street · Warsaw", ru: "Зимняя улица · Варшава", kk: "Қысқы көше · Варшава" }),
+  photo("10-istanbul.jpg", 960, 1280,
+    { en: "Nurassyl in a white shirt by an old wooden window in a café", ru: "Нурасыл в белой рубашке у старого деревянного окна в кафе", kk: "Нұрасыл ақ жейдемен кафедегі ескі ағаш терезенің жанында" },
+    { en: "A café in Galata · Istanbul", ru: "Кафе в Галате · Стамбул", kk: "Галатадағы кафе · Стамбул" }),
+  photo("11-almaty.jpg", 787, 1400,
+    { en: "Nurassyl in a white shirt on a lawn, green mountains behind", ru: "Нурасыл в белой рубашке на газоне, позади зелёные горы", kk: "Нұрасыл ақ жейдемен көгалда, артында жасыл таулар" },
+    { en: "In the mountains · Almaty", ru: "В горах · Алматы", kk: "Тауда · Алматы" }),
+  photo("12-school.jpg", 720, 1280,
+    { en: "Young Nurassyl in a school suit in the school hall", ru: "Маленький Нурасыл в школьном костюме в холле школы", kk: "Кішкентай Нұрасыл мектеп формасымен мектеп холында" },
+    { en: "School years", ru: "Школьные годы", kk: "Мектеп жылдары" }),
+  photo("13-school-days.jpg", 960, 1280,
+    { en: "Young Nurassyl smiling and pointing at his head", ru: "Маленький Нурасыл улыбается и показывает на голову", kk: "Кішкентай Нұрасыл күліп, басын нұсқап тұр" },
+    { en: "Thinking ahead", ru: "Думаю наперёд", kk: "Алдын ала ойлаймын" }),
+  photo("14-childhood.jpg", 160, 120,
+    { en: "Nurassyl as a little child making a funny face", ru: "Нурасыл в детстве корчит рожицу", kk: "Нұрасыл бала кезінде күлкілі бет жасап тұр" },
+    { en: "Where it all started", ru: "С чего всё началось", kk: "Бәрі осыдан басталды" }),
 ];

@@ -1,4 +1,4 @@
-// Home page behaviour: the gallery and the contact form.
+// Page behaviour: the gallery (home preview and gallery.html) and the contact form (home page).
 // Needs i18n.js first (window.i18n).
 (function () {
   const { lang, t } = window.i18n;
@@ -8,13 +8,15 @@
   const local = (texts) => texts?.[lang] || texts?.en || "";
 
   // ---------- Gallery ----------
+  // <div id="gallery-grid" data-limit="3"> shows the first 3 photos; without data-limit, all of them.
   function renderGallery() {
     const grid = document.getElementById("gallery-grid");
     if (!grid) return;
 
-    const photos = window.GALLERY || [];
+    const limit = Number(grid.dataset.limit) || Infinity;
+    const photos = (window.GALLERY || []).slice(0, limit);
+
     photos.forEach((photo, index) => {
-      const number = String(index + 1).padStart(2, "0");
       const figure = document.createElement("figure");
       figure.className = "frame";
 
@@ -23,35 +25,33 @@
 
       const badge = document.createElement("span");
       badge.className = "frame__number h";
-      badge.textContent = number;
+      badge.textContent = String(index + 1).padStart(2, "0");
       badge.setAttribute("aria-hidden", "true");
-      box.append(badge);
 
-      if (photo.src) {
-        const img = document.createElement("img");
-        img.src = photo.src;
-        img.alt = local(photo.alt);
-        img.loading = "lazy";
-        img.decoding = "async";
-        // Broken image: keep the frame, say what happened.
-        img.addEventListener("error", () => {
-          img.remove();
-          const note = document.createElement("span");
-          note.className = "frame__note";
-          note.textContent = t("gallery.broken");
-          box.append(note);
-        });
-        box.append(img);
+      const img = document.createElement("img");
+      img.src = photo.src;
+      if (photo.width) { img.width = photo.width; img.height = photo.height; } // reserves the space, no jumping
+      img.alt = local(photo.alt);
+      img.loading = "lazy";
+      img.decoding = "async";
+      // Broken image: keep the frame, say what happened.
+      img.addEventListener("error", () => {
+        img.remove();
+        const note = document.createElement("span");
+        note.className = "frame__note";
+        note.textContent = t("gallery.broken");
+        box.append(note);
+      });
+      box.append(img, badge);
 
-        const caption = document.createElement("figcaption");
-        caption.textContent = local(photo.caption);
-        figure.append(box, caption);
-      } else {
-        figure.setAttribute("aria-hidden", "true"); // empty frame: decoration only
-        figure.append(box);
-      }
+      const caption = document.createElement("figcaption");
+      caption.textContent = local(photo.caption);
+      figure.append(box, caption);
       grid.append(figure);
     });
+
+    const count = document.getElementById("gallery-count");
+    if (count) count.textContent = `${window.GALLERY.length} ${t("gallery.photos")}`;
   }
 
   // ---------- Contact form ----------
@@ -78,17 +78,23 @@
     field.setAttribute("aria-invalid", key ? "true" : "false");
   }
 
-  function buildMailto(name, email, message) {
-    const subject = encodeURIComponent(t("contact.subject"));
-    const body = encodeURIComponent(`${message}\n\n— ${name} <${email}>`);
-    return `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+  // Two ways to send: the visitor's mail app (mailto:) or Gmail in the browser.
+  function buildLinks(name, email, message) {
+    const subject = t("contact.subject");
+    const body = `${message}\n\n— ${name} <${email}>`;
+    const enc = encodeURIComponent;
+    return {
+      mailto: `mailto:${EMAIL}?subject=${enc(subject)}&body=${enc(body)}`,
+      gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}&su=${enc(subject)}&body=${enc(body)}`,
+    };
   }
 
   function setupForm() {
     const form = document.getElementById("contact-form");
     if (!form) return;
-    form.hidden = false; // JavaScript works, so the form can open the mail app.
+    form.hidden = false; // JavaScript works, so the form can prepare the message.
     const status = document.getElementById("form-status");
+    const choice = document.getElementById("send-choice");
     const fields = [form.elements.name, form.elements.email, form.elements.message];
 
     // Re-check a field when the visitor leaves it, once it has been marked.
@@ -108,6 +114,7 @@
       });
 
       if (firstInvalid) {
+        choice.hidden = true;
         status.textContent = t("contact.errSummary");
         status.className = "form__status form__status--error";
         firstInvalid.focus();
@@ -115,10 +122,13 @@
       }
 
       const { name, email, message } = form.elements;
+      const links = buildLinks(name.value.trim(), email.value.trim(), message.value.trim());
+      document.getElementById("send-mailto").href = links.mailto;
+      document.getElementById("send-gmail").href = links.gmail;
+      choice.hidden = false;
       status.textContent = t("contact.ok");
       status.className = "form__status form__status--ok";
-      // "_self" opens the mail app from this tab, like a normal mailto: link.
-      window.open(buildMailto(name.value.trim(), email.value.trim(), message.value.trim()), "_self");
+      document.getElementById("send-mailto").focus();
     });
   }
 
