@@ -133,7 +133,7 @@ async function noHorizontalScroll(page) {
     const page = await newPage({ ...devices["iPhone 13"] });
     const out = [];
     for (const lang of ["kk", "ru", "en"]) {
-      for (const p of ["index.html", "gallery.html", "privacy.html", "missing-page"]) {
+      for (const p of ["index.html", "gallery.html", "game.html", "privacy.html", "missing-page"]) {
         await page.goto(`${base}/${p}?lang=${lang}`);
         check(await noHorizontalScroll(page), `${p} ${lang} scrolls sideways`);
       }
@@ -144,7 +144,7 @@ async function noHorizontalScroll(page) {
       out.push(lang);
     }
     await page.context().close();
-    return `3 pages × ${out.join("/")}: no sideways scroll, 4/4 nav links on screen`;
+    return `4 pages + 404 × ${out.join("/")}: no sideways scroll, 5/5 nav links on screen`;
   });
 
   await test("T-06", "responsive layout", "no horizontal scroll at 320 px and 1920 px", async () => {
@@ -234,12 +234,12 @@ async function noHorizontalScroll(page) {
     return `${mailto.slice(0, 50)}…; Gmail link; status shown`;
   });
 
-  await test("T-12", "accessibility", "axe-core: no serious or critical violations (3 pages × 3 languages)", async () => {
+  await test("T-12", "accessibility", "axe-core: no serious or critical violations (4 pages + 404 × 3 languages)", async () => {
     const page = await newPage();
     const found = [];
     let total = 0;
     for (const lang of ["kk", "ru", "en"]) {
-      for (const p of ["index.html", "gallery.html", "privacy.html", "missing-page"]) {
+      for (const p of ["index.html", "gallery.html", "game.html", "privacy.html", "missing-page"]) {
         await page.goto(`${base}/${p}?lang=${lang}`);
         await page.addScriptTag({ path: AXE });
         const v = await page.evaluate(async () => (await axe.run()).violations.map((x) => `${x.impact}:${x.id}`));
@@ -277,7 +277,7 @@ async function noHorizontalScroll(page) {
   await test("T-14", "links", "every internal link and asset answers 200; mailto and GitHub are well-formed", async () => {
     const page = await newPage();
     const urls = new Set();
-    for (const p of ["index.html", "gallery.html", "privacy.html"]) {
+    for (const p of ["index.html", "gallery.html", "game.html", "privacy.html"]) {
       await page.goto(`${base}/${p}`);
       (await page.$$eval("a[href], link[href], script[src], img[src]", (els) => els.map((e) => e.href || e.src)))
         .forEach((u) => urls.add(u.split("#")[0]));
@@ -392,6 +392,28 @@ async function noHorizontalScroll(page) {
       await page.context().close();
     }
     return "both profiles: layout fits, language switch works (engine is still Chromium)";
+  });
+
+  await test("T-27", "game", "Truck Run: starts, the truck crashes into a car, the best distance is kept (ru)", async () => {
+    const page = await newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(`${base}/game.html?lang=ru`);
+    check((await page.textContent("h1")) === "Трак-забег", "game title is not in Russian");
+    await page.click("#game-start");
+    check(await page.isHidden("#game-overlay"), "the start screen did not close");
+    await page.keyboard.press("ArrowLeft");
+    await page.click("#game-right");
+    // The truck stays in one lane, so a car hits it within a few seconds.
+    await page.waitForSelector("#game-overlay:not([hidden])", { timeout: 30000 });
+    const message = await page.textContent("#game-status");
+    check(/^Авария! Ты проехал \d+\.\d км\.$/.test(message), `game over text: ${message}`);
+    const best = await page.textContent("#game-best");
+    await page.reload();
+    check((await page.textContent("#game-best")) === best && Number(best) > 0, `best distance not kept: ${best}`);
+    check(errors.length === 0, `page errors: ${errors.join("; ")}`);
+    await page.context().close();
+    return `starts, crash after ${best} km, "${message}", best kept after reload, 0 page errors`;
   });
 
   await browser.close();
