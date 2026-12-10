@@ -28,7 +28,7 @@ for (const code of ["kk", "ru", "en"]) {
   keys(texts[code]).filter((k) => !String(get(texts[code], k)).trim())
     .forEach((k) => { console.log(`${code}: empty ${k}`); problems++; });
 }
-for (const page of ["index.html", "privacy.html", "404.html"]) {
+for (const page of ["index.html", "gallery.html", "privacy.html", "404.html"]) {
   const html = fs.readFileSync(page, "utf8");
   const used = [...html.matchAll(/data-i18n="([^"]+)"/g), ...html.matchAll(/data-i18n-attr="[^:"]+:([^"]+)"/g)].map((m) => m[1]);
   used.filter((k) => get(texts.en, k) === undefined).forEach((k) => { console.log(`${page}: unknown key ${k}`); problems++; });

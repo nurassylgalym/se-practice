@@ -74,17 +74,21 @@ async function noHorizontalScroll(page) {
     return page;
   }
 
-  await test("T-01", "navigation", "every main nav link scrolls to its section", async () => {
+  await test("T-01", "navigation", "menu: three links scroll to their sections, Gallery opens gallery.html", async () => {
     const page = await newPage();
     await page.goto(`${base}/index.html?lang=en`);
-    for (const id of ["info", "projects", "gallery", "contact"]) {
+    for (const id of ["info", "projects", "contact"]) {
       await page.click(`.topbar__nav a[href="#${id}"]`);
       await page.waitForTimeout(150);
       const top = await page.$eval(`#${id}`, (el) => el.getBoundingClientRect().top);
       check(Math.abs(top) < 5, `#${id} top at ${top}px after click`);
     }
+    await page.click('.topbar__nav a[href="gallery.html"]');
+    await page.waitForLoadState();
+    const shown = await page.$$eval("#gallery-grid img", (imgs) => imgs.length);
+    check(page.url().includes("/gallery.html") && shown === 14, `gallery: ${page.url()}, ${shown} photos`);
     await page.context().close();
-    return "4/4 links bring their section to the top";
+    return "3/3 sections scroll to the top; Gallery → gallery.html with 14 photos";
   });
 
   await test("T-02", "language switching", "KK on privacy.html keeps the page and sets lang/title", async () => {
@@ -129,7 +133,7 @@ async function noHorizontalScroll(page) {
     const page = await newPage({ ...devices["iPhone 13"] });
     const out = [];
     for (const lang of ["kk", "ru", "en"]) {
-      for (const p of ["index.html", "privacy.html", "missing-page"]) {
+      for (const p of ["index.html", "gallery.html", "privacy.html", "missing-page"]) {
         await page.goto(`${base}/${p}?lang=${lang}`);
         check(await noHorizontalScroll(page), `${p} ${lang} scrolls sideways`);
       }
@@ -211,21 +215,23 @@ async function noHorizontalScroll(page) {
     return `"${emailError}" / "${messageError}"`;
   });
 
-  await test("T-11", "forms", "AC-06: a valid form opens a prefilled mailto: and confirms", async () => {
+  await test("T-11", "forms", "AC-06: a valid form prepares mailto: and Gmail links with the message", async () => {
     const page = await newPage();
-    await page.addInitScript(() => { window.open = (url) => { window.__opened = url; }; });
     await page.goto(`${base}/index.html?lang=en#contact`);
     await page.fill("#name", "Test Visitor");
     await page.fill("#email", "visitor@example.com");
     await page.fill("#message", "Hello, this is a test message.");
     await page.click("#contact-form button[type=submit]");
-    const opened = await page.evaluate(() => window.__opened || "");
+    const mailto = await page.getAttribute("#send-mailto", "href");
+    const gmail = await page.getAttribute("#send-gmail", "href");
+    const visible = await page.isVisible("#send-choice");
     const status = await page.textContent("#form-status");
-    check(opened.startsWith("mailto:nurassylg123@gmail.com?subject="), `opened "${opened.slice(0, 60)}"`);
-    check(opened.includes("Hello%2C%20this%20is%20a%20test%20message."), "body missing");
-    check(/mail app is opening/.test(status), `status "${status}"`);
+    check(visible, "send choice hidden");
+    check(mailto.startsWith("mailto:nurassylg123@gmail.com?subject=") && mailto.includes("Hello%2C%20this%20is%20a%20test%20message."), `mailto "${mailto.slice(0, 60)}"`);
+    check(gmail.startsWith("https://mail.google.com/mail/?view=cm&fs=1&to=nurassylg123@gmail.com&su="), `gmail "${gmail.slice(0, 60)}"`);
+    check(/message is ready/.test(status), `status "${status}"`);
     await page.context().close();
-    return `${opened.slice(0, 70)}…; status shown`;
+    return `${mailto.slice(0, 50)}…; Gmail link; status shown`;
   });
 
   await test("T-12", "accessibility", "axe-core: no serious or critical violations (3 pages × 3 languages)", async () => {
@@ -233,7 +239,7 @@ async function noHorizontalScroll(page) {
     const found = [];
     let total = 0;
     for (const lang of ["kk", "ru", "en"]) {
-      for (const p of ["index.html", "privacy.html", "missing-page"]) {
+      for (const p of ["index.html", "gallery.html", "privacy.html", "missing-page"]) {
         await page.goto(`${base}/${p}?lang=${lang}`);
         await page.addScriptTag({ path: AXE });
         const v = await page.evaluate(async () => (await axe.run()).violations.map((x) => `${x.impact}:${x.id}`));
@@ -271,7 +277,7 @@ async function noHorizontalScroll(page) {
   await test("T-14", "links", "every internal link and asset answers 200; mailto and GitHub are well-formed", async () => {
     const page = await newPage();
     const urls = new Set();
-    for (const p of ["index.html", "privacy.html"]) {
+    for (const p of ["index.html", "gallery.html", "privacy.html"]) {
       await page.goto(`${base}/${p}`);
       (await page.$$eval("a[href], link[href], script[src], img[src]", (els) => els.map((e) => e.href || e.src)))
         .forEach((u) => urls.add(u.split("#")[0]));
@@ -283,11 +289,11 @@ async function noHorizontalScroll(page) {
         checked++;
         const r = await page.request.get(u);
         if (r.status() !== 200) bad.push(`${u} → ${r.status()}`);
-      } else if (!/^(mailto:nurassylg123@gmail\.com|https:\/\/github\.com\/nurassylgalym|https:\/\/fonts\.)/.test(u)) bad.push(`unexpected ${u}`);
+      } else if (!/^(mailto:nurassylg123@gmail\.com|https:\/\/github\.com\/nurassylgalym|https:\/\/fonts\.|https:\/\/mail\.google\.com\/mail\/)/.test(u)) bad.push(`unexpected ${u}`);
     }
     await page.context().close();
     check(bad.length === 0, bad.join("; "));
-    return `${checked} internal URLs → 200; external: GitHub, mailto, Google Fonts only`;
+    return `${checked} internal URLs → 200; external: GitHub, mailto, Gmail compose, Google Fonts only`;
   });
 
   await test("T-15", "error handling", "AC-09: unknown address → 404 page in the saved language", async () => {
@@ -359,13 +365,12 @@ async function noHorizontalScroll(page) {
 
   await test("T-20", "forms", "Kazakh text survives the mailto: encoding; 404 home link keeps the language", async () => {
     const page = await newPage();
-    await page.addInitScript(() => { window.open = (url) => { window.__opened = url; }; });
     await page.goto(`${base}/index.html?lang=kk#contact`);
     await page.fill("#name", "Әлия");
     await page.fill("#email", "aliya@example.com");
     await page.fill("#message", "Сәлем! Жобаңыз туралы сұрақ бар.");
     await page.click("#contact-form button[type=submit]");
-    const opened = decodeURIComponent(await page.evaluate(() => window.__opened || ""));
+    const opened = decodeURIComponent(await page.getAttribute("#send-mailto", "href"));
     check(opened.includes("Сәлем! Жобаңыз туралы сұрақ бар.") && opened.includes("Сайтыңыздан хабарлама"), `decoded "${opened.slice(0, 80)}"`);
     await page.goto(`${base}/missing`);
     await page.click(".prose a.button");
