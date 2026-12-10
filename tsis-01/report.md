@@ -114,7 +114,7 @@ At least one criterion per story, in Given / When / Then:
 | Privacy page and 404 page | US-07, US-08, FR-07, FR-09 | must | 2 | done |
 | Accessibility pass (skip link, focus, contrast, reduced motion) | US-06, NFR-02, NFR-03 | must | 2 | done |
 | Tests, automated checks, agentic review and its corrections | NFR-02, NFR-05, NFR-07 | must | 2 | done |
-| Gallery page with my own photos (EXIF removed) | FR-04, NFR-04, NFR-06 | should | 3 | done (14 photos) |
+| Gallery page with my own photos (EXIF removed) | FR-04, NFR-04, NFR-06 | should | 3 | done (19 photos, in time order) |
 | Deployment on InfinityFree with HTTPS and security headers | NFR-05 | must | 3 | done |
 | Extra language (Turkish) | — | could | later | not planned |
 
@@ -129,7 +129,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP2 Design | 2026-12-08 | 3d55509, 15efacb | — | Sitemap, desktop and mobile wireframes (SVG), sequence diagram of the language switch and component diagram (PlantUML), architecture, 4 design decisions, licences; fonts changed to ones with all Kazakh letters |
 | CP3 Prototype | 2026-12-08 | 4f74af6 | Teacher (Teams, 7 Dec): is a portfolio design OK as a personal site? — "Example you provided is okay" | First AI output committed unchanged: 3 pages, CSS, i18n engine, kk/ru/en texts, contact form, README, AGENTS.md; §5 first prompt |
 | CP4 Quality | 2026-12-08 | 5b675bc .. 21f1fb2 | — | 21 executed tests (16/18 on the first output → 21/21), axe 0 violations, html-validate clean, Lighthouse 100/100/96/100; agentic review with 5 accepted, 2 corrected, 3 rejected; §6–§8 and ai-evidence.md with 6 exchanges |
-| CP5 Launch | 2026-12-08 | 6957110 | — | Deployed to https://nurassyl-galym.infinityfreeapp.com (InfinityFree, HTTPS, headers working); deployed tests T-22–T-26; launch and language screenshots; §9 launch record, §9.3 known fails, reflection; then the user test (§7.4) and its fixes in f50d681 .. 9d11445, cache fixes 94187ce .. 03ca1eb (NG logo, Info/Contacts, Latin VDU/KBTU, better kk/ru, always-moving ticker, favicon), redeployed; then the owner's second round in 30f4cb2 .. d1b5410 (gallery as its own page with 14 of my photos, Mail app + Gmail links instead of a mailto that did nothing on Windows, "Диспетчер" / "Перспективный инженер" in ru/kk), redeployed; release tag tsis-01-release |
+| CP5 Launch | 2026-12-08 | 6957110 | — | Deployed to https://nurassyl-galym.infinityfreeapp.com (InfinityFree, HTTPS, headers working); deployed tests T-22–T-26; launch and language screenshots; §9 launch record, §9.3 known fails, reflection; then the user test (§7.4) and its fixes in f50d681 .. 9d11445, cache fixes 94187ce .. 03ca1eb (NG logo, Info/Contacts, Latin VDU/KBTU, better kk/ru, always-moving ticker, favicon), redeployed; then the owner's second round in 30f4cb2 .. b81f2b1 (gallery as its own page with my photos in time order, 19 after the last batch, Mail app + Gmail links instead of a mailto that did nothing on Windows, "Диспетчер" / "Перспективный инженер" in ru/kk), redeployed; release tag tsis-01-release |
 
 ---
 
@@ -146,7 +146,7 @@ language version exists (`n/a` for an image without text).
 | Running ticker (name, major, languages, Astana → Kaunas → Almaty) | yes | yes | yes | My own facts | My own text |
 | Lineup: VDU & KBTU student, Amazon dispatch, DevOps, Head of SITE Senate, … | yes | yes | yes | My own roles | My own text |
 | Projects & Awards: SAT, IELTS, Elbasy Medali, MCG Education, Guide For Applicants, Horrors of Innocent | yes | yes | yes | My own results and projects | My own text; no certificate files published |
-| Gallery: 14 photographs (travels, Almaty, school years, childhood) | n/a | n/a | n/a | Photos of me from my own phone, chosen by me | My own photos; strangers only small in the background; two photos with friends are not published until they agree |
+| Gallery: 19 photographs in time order (childhood, school years, Almaty, trips, KBTU) | n/a | n/a | n/a | Photos of me from my own phone, chosen by me | My own photos; strangers only small in the background; two photos with friends are not published until they agree |
 | Gallery captions (what · where) and alt texts | yes | yes | yes | Written with Claude from my list of places, checked by me | My own text |
 | Contact: GitHub username and public e-mail; contact form labels and messages | yes | yes | yes | My own accounts | My own text |
 | Privacy page and "How this site was made" | yes | yes | yes | Written with Claude, checked by me | My own text |
@@ -366,7 +366,7 @@ T-12 failed (see §8.3 and ai-evidence Exchanges 4–5). The table shows the run
 
 | ID | Category | Steps | Expected | Observed | Result | Environment |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | navigation | Click Info, Projects & Awards, Contacts, then Gallery in the top bar | Sections scroll to the top; Gallery opens gallery.html | 3/3 sections at top (< 5 px); gallery.html with 14 photos | PASS | local, Chromium 158, 1440×900 |
+| T-01 | navigation | Click Info, Projects & Awards, Contacts, then Gallery in the top bar | Sections scroll to the top; Gallery opens gallery.html | 3/3 sections at top (< 5 px); gallery.html with 19 photos | PASS | local, Chromium 158, 1440×900 |
 | T-02 | language switching | Open privacy.html?lang=en, click KK | Same page, lang="kk", Kazakh title | /privacy.html?lang=kk, lang="kk", "Құпиялылық және сайт қалай жасалды — Нұрасыл Ғалым" | PASS | local, Chromium 158 |
 | T-03 | language switching | Open index.html#projects, click RU | Link keeps #projects, heading in Russian | href /index.html?lang=ru#projects, "Проекты и награды" | PASS | local, Chromium 158 |
 | T-04 | language switching | Choose kk, then open privacy.html with no ?lang | Opens in Kazakh | lang="kk" | PASS | local, Chromium 158 |
@@ -499,7 +499,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | 7 | Refactoring agent: open the mailto through `window.open(url, "_self")` and a `buildMailto()` function | accepted | Same behaviour for visitors, and the URL becomes testable | T-11 FAIL → PASS |
 | 8 | Review #6: self-host the fonts instead of Google Fonts | rejected | The visitor's request to Google is disclosed on the privacy page; self-hosting adds binary font files for a small gain; decision 4 in §4.4 | privacy page text "The fonts come from Google Fonts…" |
 | 9 | Review #8: remove the repeated header/footer markup in the three pages | rejected | Without a build step the only way is JavaScript templating, which would hide the navigation when JS is off; three short static pages are simpler to read | design decision 3 in §4.4; T-17 needs static navigation |
-| 10 | Review #5: render only filled gallery frames | rejected | The frame wall is the approved design; later the gallery moved to its own page with my 14 photos, so the empty frames are gone | `gallery.html`, `gallery.js`; FR-04 |
+| 10 | Review #5: render only filled gallery frames | rejected | The frame wall is the approved design; later the gallery moved to its own page with my 19 photos, so the empty frames are gone | `gallery.html`, `gallery.js`; FR-04 |
 
 ---
 
@@ -510,7 +510,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://nurassyl-galym.infinityfreeapp.com |
-| Final commit | d1b5410 (the site files in `htdocs/` are exactly `tsis-01/site/` of this commit, without `tools/`, `README.md`, `AGENTS.md`) |
+| Final commit | b81f2b1 (the site files in `htdocs/` are exactly `tsis-01/site/` of this commit, without `tools/`, `README.md`, `AGENTS.md`) |
 | Release tag | tsis-01-release |
 | Launch date | 2026-12-08 |
 | Hosting limitations | InfinityFree free plan: a JavaScript anti-bot check on the first visit (adds `?i=1` to the address), so command-line tools like curl get no page; no server e-mail (the form uses `mailto:`); new subdomains can take up to 72 h to resolve everywhere; the host sends `max-age` of 30 days for every file, so CSS/JS/icons carry `?v=2` and `.htaccess` adds `no-cache` for pages (found after the first redeploy, when a cached `en.js` showed the raw key `nav.info`) |
