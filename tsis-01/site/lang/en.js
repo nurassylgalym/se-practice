@@ -5,10 +5,11 @@ window.I18N.en = {
     home: { title: "Nurassyl Galym — student, builder, KBTU", description: "Nurassyl Galym studies information systems at KBTU in Almaty. Projects, awards, photos and a way to get in touch." },
     privacy: { title: "Privacy & how this site was made — Nurassyl Galym", description: "What this website publishes, what it does not collect, and how it was made with AI." },
     gallery: { title: "Gallery — Nurassyl Galym", description: "Photos of Nurassyl Galym: travels across Europe, Almaty and school years." },
+    game: { title: "Truck Run — Nurassyl Galym", description: "A small browser game: drive a truck and dodge the cars." },
     notfound: { title: "404 — page not found — Nurassyl Galym", description: "This page does not exist on Nurassyl Galym's website." }
   },
   ui: { skip: "Skip to content", navMain: "Main", navLang: "Language", home: "NG, Nurassyl Galym, home page" },
-  nav: { info: "Info", projects: "Projects & Awards", gallery: "Gallery", contact: "Contacts" },
+  nav: { info: "Info", projects: "Projects & Awards", gallery: "Gallery", contact: "Contacts", game: "Game" },
   ticker: "Nurassyl Galym ✕ Information Systems ✕ Kazakh / Russian ✕ English C1 ✕ Turkish A2 ✕ French A1 ✕ Astana → Kaunas → Almaty ✕ ",
   hero: {
     motto: "With great power comes great responsibility",
@@ -31,6 +32,7 @@ window.I18N.en = {
     p6: { tag: "Project · 2023 – now", title: "Horrors of Innocent", text: "A project for freedom of speech, rights and choice. Founder, CEO and back-end developer." }
   },
   gallery: { title: "Gallery", photos: "photos", open: "Open the gallery →", broken: "This photo could not be loaded." },
+  game: { km: "km", title: "Truck Run", best: "Best", intro: "I used to dispatch trucks. Now you drive one: dodge the cars and see how far you get.", canvas: "Game: a truck on a three-lane road, cars come towards it", start: "Start", again: "Play again", ready: "Three lanes, one truck. The road gets faster.", over: "Crash! You drove {km} km.", left: "Move left", right: "Move right", help: "← → or A / D to change lanes. On a phone: tap the left or right side of the road." },
   contact: {
     title: "Contacts",
     text: "No phone number. No home address. E-mail or GitHub, that's it.",
@@ -53,11 +55,11 @@ window.I18N.en = {
     title: "Privacy & how this site was made",
     lead: "This is the personal website of Nurassyl Galym, an information systems student at KBTU in Almaty.",
     pubTitle: "What is published",
-    pub: "My name, my studies and my previous university, the cities I lived in, my roles and projects, the test results I chose to share, photos I took or that show only me, my GitHub username and a public e-mail.",
+    pub: "My name, my studies and my previous university, the cities I lived in, my roles and projects, the test results I chose to share, photos of me (one with school friends, who agreed to it), my GitHub username and a public e-mail.",
     notTitle: "What is not published",
     not: "No student ID, phone number, home address, university grades or documents. Location data is removed from every photo.",
     collTitle: "What the site collects",
-    coll: "Nothing. There are no cookies, no analytics and no forms that send data to a server. Your language choice is kept only in your own browser. The fonts come from Google Fonts, so your browser connects to Google's servers to download them.",
+    coll: "Nothing. There are no cookies, no analytics and no forms that send data to a server. Your language choice and your best score in the game are kept only in your own browser. The fonts come from Google Fonts, so your browser connects to Google's servers to download them.",
     aiTitle: "How this site was made",
     ai: "The design and the code were made with Claude (Anthropic, model claude-opus-5-5) and checked by an AI review agent. I chose the design, gave the facts and checked every sentence about me. The source and the full record are in my GitHub repository se-practice, folder tsis-01.",
     back: "← Back to the home page"
