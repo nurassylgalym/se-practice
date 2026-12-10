@@ -8,15 +8,17 @@
   const local = (texts) => texts?.[lang] || texts?.en || "";
 
   // ---------- Gallery ----------
-  // <div id="gallery-grid" data-limit="3"> shows the first 3 photos; without data-limit, all of them.
+  // <div id="gallery-grid" data-limit="3"> shows the 3 newest photos (the end of the list), newest first;
+  // without data-limit, all of them in order. The number on a photo is its place in the whole list.
   function renderGallery() {
     const grid = document.getElementById("gallery-grid");
     if (!grid) return;
 
-    const limit = Number(grid.dataset.limit) || Infinity;
-    const photos = (window.GALLERY || []).slice(0, limit);
+    const all = window.GALLERY || [];
+    const limit = Number(grid.dataset.limit);
+    const photos = limit ? all.slice(-limit).reverse() : all;
 
-    photos.forEach((photo, index) => {
+    photos.forEach((photo) => {
       const figure = document.createElement("figure");
       figure.className = "frame";
 
@@ -25,7 +27,7 @@
 
       const badge = document.createElement("span");
       badge.className = "frame__number h";
-      badge.textContent = String(index + 1).padStart(2, "0");
+      badge.textContent = String(all.indexOf(photo) + 1).padStart(2, "0");
       badge.setAttribute("aria-hidden", "true");
 
       const img = document.createElement("img");
@@ -51,7 +53,7 @@
     });
 
     const count = document.getElementById("gallery-count");
-    if (count) count.textContent = `${window.GALLERY.length} ${t("gallery.photos")}`;
+    if (count) count.textContent = `${all.length} ${t("gallery.photos")}`;
   }
 
   // ---------- Contact form ----------
