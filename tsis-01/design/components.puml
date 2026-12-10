@@ -7,6 +7,7 @@ package "InfinityFree (Apache, HTTPS)" {
   package "pages" {
     [index.html] as IDX
     [gallery.html] as GALP
+    [game.html] as GAMEP
     [privacy.html] as PRV
     [404.html] as NF
   }
@@ -15,6 +16,7 @@ package "InfinityFree (Apache, HTTPS)" {
     [js/i18n.js] as I18N
     [js/main.js] as MAIN
     [js/gallery.js] as GAL
+    [js/game.js] as GAME
     [img/gallery/*.jpg] as IMG
   }
   package "lang" {
@@ -25,6 +27,7 @@ package "InfinityFree (Apache, HTTPS)" {
 }
 cloud "Google Fonts" as GF
 [Visitor's mail app] as MAIL
+[Visitor's localStorage] as LS
 
 HT ..> NF : ErrorDocument 404
 HT ..> IDX : force HTTPS,\nsecurity headers
@@ -35,6 +38,10 @@ IDX --> I18N
 GALP --> CSS
 GALP --> I18N
 GALP --> MAIN : gallery grid
+GAMEP --> CSS
+GAMEP --> I18N
+GAMEP --> GAME : canvas, keys, taps
+GAME ..> LS : best distance
 PRV --> I18N
 NF --> I18N
 I18N --> KK
