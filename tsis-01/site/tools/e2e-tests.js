@@ -86,9 +86,9 @@ async function noHorizontalScroll(page) {
     await page.click('.topbar__nav a[href="gallery.html"]');
     await page.waitForLoadState();
     const shown = await page.$$eval("#gallery-grid img", (imgs) => imgs.length);
-    check(page.url().includes("/gallery.html") && shown === 19, `gallery: ${page.url()}, ${shown} photos`);
+    check(page.url().includes("/gallery.html") && shown === 20, `gallery: ${page.url()}, ${shown} photos`);
     await page.context().close();
-    return "3/3 sections scroll to the top; Gallery → gallery.html with 19 photos";
+    return "3/3 sections scroll to the top; Gallery → gallery.html with 20 photos";
   });
 
   await test("T-02", "language switching", "KK on privacy.html keeps the page and sets lang/title", async () => {
