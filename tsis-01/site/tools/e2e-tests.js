@@ -315,7 +315,7 @@ async function noHorizontalScroll(page) {
       contentType: "text/javascript",
       body: 'window.GALLERY=[{src:"assets/img/missing.jpg",alt:{en:"test"},caption:{en:"Test · Almaty · 2026"}}];',
     }));
-    await page.goto(`${base}/index.html?lang=en`);
+    await page.goto(`${base}/gallery.html?lang=en`);
     await page.waitForTimeout(500);
     const note = await page.textContent(".frame__note");
     const broken = await page.$$eval(".frame img", (imgs) => imgs.length);
