@@ -107,8 +107,9 @@ ul { list-style: none; margin: 0; padding: 0; }
 /* gallery.html: all photos in columns, each in its own shape. */
 .gallery-page { padding: 56px var(--pad) 80px; }
 .gallery-page h1 { margin: 0; font-size: clamp(40px, 7vw, 96px); line-height: 1; }
-.gallery__grid--all { columns: 3 300px; column-gap: 24px; }
-.gallery__grid--all .frame { break-inside: avoid; margin-bottom: 24px; }
+/* Rows left to right, so the photos read in time order; every frame is the same 4:5 size. */
+.gallery__grid--all { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+.gallery__grid--all .frame__photo img { aspect-ratio: 4 / 5; object-fit: cover; }
 
 /* ---------- Contact ---------- */
 .contact { display: grid; grid-template-columns: 7fr 5fr; border-top: var(--line); }
