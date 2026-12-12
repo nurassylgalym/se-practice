@@ -35,7 +35,7 @@ Out of scope: login, database, server-side code, analytics, cookies, frameworks,
 - AC-03 No horizontal scroll at 375 px; every nav link reachable.
 - AC-04 Six project cards, each with number, type + years, title, description.
 - AC-05 Invalid form input → localized error next to the field, focus moves there, no mail app.
-- AC-06 Valid form → `mailto:` with subject and body, confirmation shown.
+- AC-06 Valid form → sent through FormSubmit, "Message sent" shown; on failure mailto:/Gmail links with subject and body.
 - AC-07 Keyboard: skip link first, visible focus, the form can be sent.
 - AC-08 Footer → privacy page in the current language.
 - AC-09 Unknown URL → 404 page in the current language with a link home.

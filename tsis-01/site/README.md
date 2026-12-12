@@ -15,7 +15,7 @@ privacy.html          privacy statement + how the site was made
 lang/kk.js ru.js en.js   all visible texts, one object per language, same keys
 assets/css/style.css  the only stylesheet
 assets/js/i18n.js     picks the language, fills [data-i18n] elements, builds the KK/RU/EN links
-assets/js/main.js     gallery rendering and contact-form validation
+assets/js/main.js     gallery rendering; contact form: validation, sending through FormSubmit, mailto/Gmail fallback
 assets/js/gallery.js  the list of gallery photos (src, alt, caption per language)
 assets/js/game.js     the Truck Run game (canvas; best distance kept in localStorage)
 assets/img/           compressed photos (no EXIF)
