@@ -80,7 +80,20 @@
     field.setAttribute("aria-invalid", key ? "true" : "false");
   }
 
-  // Two ways to send: the visitor's mail app (mailto:) or Gmail in the browser.
+  // The message goes straight to my inbox through FormSubmit (free, no account, no key; my address is public anyway).
+  const SEND_URL = `https://formsubmit.co/ajax/${EMAIL}`;
+
+  async function send(name, email, message, trap) {
+    const response = await fetch(SEND_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ name, email, message, _subject: t("contact.subject"), _template: "table", _captcha: "false", _honey: trap }),
+    });
+    const answer = await response.json();
+    return response.ok && String(answer.success) === "true";
+  }
+
+  // If sending fails: the visitor's mail app (mailto:) or Gmail in the browser, with the message filled in.
   function buildLinks(name, email, message) {
     const subject = t("contact.subject");
     const body = `${message}\n\n— ${name} <${email}>`;
@@ -94,10 +107,16 @@
   function setupForm() {
     const form = document.getElementById("contact-form");
     if (!form) return;
-    form.hidden = false; // JavaScript works, so the form can prepare the message.
+    form.hidden = false; // JavaScript works, so the form can send the message.
     const status = document.getElementById("form-status");
     const choice = document.getElementById("send-choice");
+    const button = form.querySelector('button[type="submit"]');
     const fields = [form.elements.name, form.elements.email, form.elements.message];
+
+    const showStatus = (key, kind) => {
+      status.textContent = t(key);
+      status.className = `form__status form__status--${kind}`;
+    };
 
     // Re-check a field when the visitor leaves it, once it has been marked.
     fields.forEach((field) => {
@@ -106,8 +125,9 @@
       });
     });
 
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      choice.hidden = true;
       let firstInvalid = null;
       fields.forEach((field) => {
         const key = validate(field.name, field.value);
@@ -116,20 +136,28 @@
       });
 
       if (firstInvalid) {
-        choice.hidden = true;
-        status.textContent = t("contact.errSummary");
-        status.className = "form__status form__status--error";
+        showStatus("contact.errSummary", "error");
         firstInvalid.focus();
         return;
       }
 
-      const { name, email, message } = form.elements;
-      const links = buildLinks(name.value.trim(), email.value.trim(), message.value.trim());
+      const [name, email, message] = fields.map((field) => field.value.trim());
+      button.disabled = true;
+      showStatus("contact.sending", "ok");
+      let sent = false;
+      try { sent = await send(name, email, message, form.elements._honey.value); } catch (e) { /* offline or blocked */ }
+      button.disabled = false;
+
+      if (sent) {
+        form.reset();
+        showStatus("contact.ok", "ok");
+        return;
+      }
+      const links = buildLinks(name, email, message);
       document.getElementById("send-mailto").href = links.mailto;
       document.getElementById("send-gmail").href = links.gmail;
       choice.hidden = false;
-      status.textContent = t("contact.ok");
-      status.className = "form__status form__status--ok";
+      showStatus("contact.fail", "error");
       document.getElementById("send-mailto").focus();
     });
   }
