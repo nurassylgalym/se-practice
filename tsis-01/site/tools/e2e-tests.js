@@ -215,23 +215,39 @@ async function noHorizontalScroll(page) {
     return `"${emailError}" / "${messageError}"`;
   });
 
-  await test("T-11", "forms", "AC-06: a valid form prepares mailto: and Gmail links with the message", async () => {
+  await test("T-11", "forms", "AC-06: a valid form sends the message to FormSubmit and confirms; if sending fails, mailto: and Gmail links appear", async () => {
     const page = await newPage();
+    let sentBody = null;
+    let answerOk = true;
+    // The real FormSubmit is not called in tests: the route answers like it does.
+    await page.route("https://formsubmit.co/**", (route) => {
+      sentBody = JSON.parse(route.request().postData());
+      route.fulfill(answerOk
+        ? { contentType: "application/json", body: '{"success":"true","message":"The form was submitted successfully."}' }
+        : { status: 500, contentType: "application/json", body: '{"success":"false"}' });
+    });
     await page.goto(`${base}/index.html?lang=en#contact`);
-    await page.fill("#name", "Test Visitor");
-    await page.fill("#email", "visitor@example.com");
-    await page.fill("#message", "Hello, this is a test message.");
-    await page.click("#contact-form button[type=submit]");
+    const fill = async () => {
+      await page.fill("#name", "Test Visitor");
+      await page.fill("#email", "visitor@example.com");
+      await page.fill("#message", "Hello, this is a test message.");
+      await page.click("#contact-form button[type=submit]");
+    };
+    await fill();
+    await page.waitForFunction(() => /sent/.test(document.getElementById("form-status").textContent));
+    check(sentBody && sentBody.name === "Test Visitor" && sentBody.email === "visitor@example.com" && sentBody.message === "Hello, this is a test message.", `sent ${JSON.stringify(sentBody)}`);
+    check((await page.inputValue("#message")) === "" && !(await page.isVisible("#send-choice")), "form not cleared after sending");
+
+    answerOk = false;
+    await fill();
+    await page.waitForSelector("#send-choice:not([hidden])");
     const mailto = await page.getAttribute("#send-mailto", "href");
     const gmail = await page.getAttribute("#send-gmail", "href");
-    const visible = await page.isVisible("#send-choice");
-    const status = await page.textContent("#form-status");
-    check(visible, "send choice hidden");
     check(mailto.startsWith("mailto:nurassylg123@gmail.com?subject=") && mailto.includes("Hello%2C%20this%20is%20a%20test%20message."), `mailto "${mailto.slice(0, 60)}"`);
     check(gmail.startsWith("https://mail.google.com/mail/?view=cm&fs=1&to=nurassylg123@gmail.com&su="), `gmail "${gmail.slice(0, 60)}"`);
-    check(/message is ready/.test(status), `status "${status}"`);
+    check(/Could not send/.test(await page.textContent("#form-status")), "no failure text");
     await page.context().close();
-    return `${mailto.slice(0, 50)}…; Gmail link; status shown`;
+    return "sent name, e-mail and message, \"Message sent\", form cleared; on a failed send: mailto: + Gmail links";
   });
 
   await test("T-12", "accessibility", "axe-core: no serious or critical violations (4 pages + 404 × 3 languages)", async () => {
@@ -365,11 +381,13 @@ async function noHorizontalScroll(page) {
 
   await test("T-20", "forms", "Kazakh text survives the mailto: encoding; 404 home link keeps the language", async () => {
     const page = await newPage();
+    await page.route("https://formsubmit.co/**", (route) => route.abort()); // no connection: the links appear
     await page.goto(`${base}/index.html?lang=kk#contact`);
     await page.fill("#name", "Әлия");
     await page.fill("#email", "aliya@example.com");
     await page.fill("#message", "Сәлем! Жобаңыз туралы сұрақ бар.");
     await page.click("#contact-form button[type=submit]");
+    await page.waitForSelector("#send-choice:not([hidden])");
     const opened = decodeURIComponent(await page.getAttribute("#send-mailto", "href"));
     check(opened.includes("Сәлем! Жобаңыз туралы сұрақ бар.") && opened.includes("Сайтыңыздан хабарлама"), `decoded "${opened.slice(0, 80)}"`);
     await page.goto(`${base}/missing`);
