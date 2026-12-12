@@ -1,0 +1,22 @@
+sequenceDiagram
+  actor V as Visitor
+  participant B as Browser
+  participant P as page (any of the five)
+  participant I as i18n.js
+  participant L as lang/kk.js · ru.js · en.js
+  participant S as localStorage (lang)
+  V->>B: opens privacy.html?lang=en
+  B->>P: load HTML (English fallback text)
+  P->>L: load the three text objects
+  P->>I: init()
+  I->>I: pick language: ?lang= → localStorage → browser → "en"
+  I->>S: save chosen code
+  I->>P: set html lang, title, meta, every [data-i18n]
+  I->>P: rebuild KK / RU / EN links (same path + #hash)
+  V->>P: clicks "KK"
+  P->>B: navigate to privacy.html?lang=kk#section
+  B->>P: reload the same page
+  P->>I: init()
+  I->>S: save "kk"
+  I->>P: apply Kazakh texts, lang="kk"
+  P-->>V: same page and section, in Kazakh

@@ -1,0 +1,16 @@
+sequenceDiagram
+  actor V as Visitor
+  participant F as Contact form (main.js)
+  participant FS as FormSubmit (formsubmit.co)
+  participant G as My Gmail
+  V->>F: fills name, e-mail, message and presses Send
+  F->>F: validate() — errors in kk / ru / en, focus the first wrong field
+  F->>FS: fetch POST JSON {name, email, message, _subject, _honey}
+  alt success
+    FS->>G: e-mail with the message (reply-to = visitor)
+    FS-->>F: {"success":"true"}
+    F-->>V: "Message sent", form cleared
+  else no connection / error
+    FS-->>F: error
+    F-->>V: "Could not send" + Mail app and Gmail links with the message filled in
+  end

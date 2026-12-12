@@ -1,0 +1,39 @@
+flowchart LR
+  subgraph host["InfinityFree (Apache, HTTPS)"]
+    HT[".htaccess<br/>HTTPS, headers, 404"]
+    subgraph pages
+      IDX[index.html]
+      GALP[gallery.html]
+      GAMEP[game.html]
+      PRV[privacy.html]
+      NF[404.html]
+    end
+    subgraph assets
+      CSS[css/style.css]
+      I18N[js/i18n.js]
+      MAIN[js/main.js]
+      GAL[js/gallery.js]
+      GAME[js/game.js]
+      IMG[img/gallery/*.jpg]
+    end
+    LANG["lang/kk.js · ru.js · en.js"]
+  end
+  GF(("Google Fonts"))
+  FS(("FormSubmit"))
+  INBOX[My Gmail inbox]
+  MAIL[Visitor's mail app / Gmail]
+  LS[(Visitor's localStorage)]
+
+  HT -.-> IDX
+  HT -.->|ErrorDocument 404| NF
+  IDX & GALP & GAMEP & PRV & NF --> CSS
+  IDX & GALP & GAMEP & PRV & NF --> I18N
+  I18N --> LANG
+  I18N -.->|language| LS
+  IDX -->|contact form| MAIN
+  GALP -->|gallery grid| MAIN
+  MAIN --> GAL --> IMG
+  GAMEP --> GAME -.->|best distance| LS
+  MAIN -.->|fetch POST| FS -.->|e-mail| INBOX
+  MAIN -.->|if sending fails| MAIL
+  CSS -.-> GF
