@@ -51,7 +51,7 @@ At least 8 functional requirements:
 | FR-02 | A "Lineup" section lists my roles: study, work and student leadership |
 | FR-03 | A "Projects & Awards" section shows 6 cards, each with a number, type and years, title and a one-sentence description |
 | FR-04 | A gallery page (`gallery.html`) shows my photographs with a caption in the current language; the home page shows three photos I chose (childhood, Paris, Berlin) and a button to the gallery; a photo that fails to load leaves a labelled frame, not a broken icon |
-| FR-05 | A "Contact" section gives my GitHub and public e-mail, and a contact form (name, e-mail, message) that validates the input and opens the visitor's mail app with the message prefilled |
+| FR-05 | A "Contact" section gives my GitHub and public e-mail, and a contact form (name, e-mail, message) that validates the input and sends the message to my e-mail (through FormSubmit since 12 Dec; at launch it opened the visitor's mail app); if sending fails, it offers the mail app and Gmail with the message prefilled |
 | FR-06 | A KK / RU / EN switch is on every page and keeps the visitor on the same page and section |
 | FR-07 | A privacy page states what the site publishes and collects (nothing) and how the site was made with AI |
 | FR-08 | The chosen language is remembered for the next visit, and a link with `?lang=kk|ru|en` opens that language directly |
@@ -95,7 +95,7 @@ At least one criterion per story, in Given / When / Then:
 | AC-03 | US-03 | a 375 × 812 phone viewport | I scroll the whole home page | the page is never wider than the screen and every navigation link can be reached |
 | AC-04 | US-04 | the Projects & Awards section | I read it in any language | there are 6 cards and each one shows a number, a type with years, a title and a description |
 | AC-05 | US-05 | the contact form | I submit it with an empty name or an invalid e-mail | an error message in the current language appears next to the field, focus moves to it and no mail app opens |
-| AC-06 | US-05 | the contact form filled with a valid name, e-mail and a message of 10+ characters | I submit it | the mail app opens with a `mailto:` to my public e-mail, the subject and the message prefilled, and a confirmation appears |
+| AC-06 | US-05 | the contact form filled with a valid name, e-mail and a message of 10+ characters | I submit it | the message is sent to my public e-mail and a confirmation appears; if sending fails, "Mail app" and "Gmail" links with the subject and message prefilled appear instead |
 | AC-07 | US-06 | the home page and only a keyboard | I press Tab from the top | the first focus is "Skip to content", every link and button receives a visible focus in order, and the form can be sent |
 | AC-08 | US-07 | any page | I open "Privacy" from the footer | the privacy page opens in the current language and says what is published, that nothing is collected and how AI was used |
 | AC-09 | US-08 | a non-existent address on the site | I open it | a 404 page in my language explains the error and links back to the home page |
@@ -130,7 +130,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP2 Design | 2026-12-08 | 3d55509, 15efacb | — | Sitemap, desktop and mobile wireframes (SVG), sequence diagram of the language switch and component diagram (PlantUML), architecture, 4 design decisions, licences; fonts changed to ones with all Kazakh letters |
 | CP3 Prototype | 2026-12-08 | 4f74af6 | Teacher (Teams, 7 Dec): is a portfolio design OK as a personal site? — "Example you provided is okay" | First AI output committed unchanged: 3 pages, CSS, i18n engine, kk/ru/en texts, contact form, README, AGENTS.md; §5 first prompt |
 | CP4 Quality | 2026-12-08 | 5b675bc .. 21f1fb2 | — | 21 executed tests (16/18 on the first output → 21/21), axe 0 violations, html-validate clean, Lighthouse 100/100/96/100; agentic review with 5 accepted, 2 corrected, 3 rejected; §6–§8 and ai-evidence.md with 6 exchanges |
-| CP5 Launch | 2026-12-08 | 6957110 | — | Deployed to https://nurassyl-galym.infinityfreeapp.com (InfinityFree, HTTPS, headers working); deployed tests T-22–T-26; launch and language screenshots; §9 launch record, §9.3 known fails, reflection; then the user test (§7.4) and its fixes in f50d681 .. 9d11445, cache fixes 94187ce .. 03ca1eb (NG logo, Info/Contacts, Latin VDU/KBTU, better kk/ru, always-moving ticker, favicon), redeployed; then the owner's second round in 30f4cb2 .. 9b89f95 (gallery as its own page with my photos in time order, 20 after the last batch, Mail app + Gmail links instead of a mailto that did nothing on Windows, "Диспетчер" / "Перспективный инженер" in ru/kk, Astana captions, the Truck Run game on game.html with T-27, then made easier after my own play test: smaller cars and truck, about a second between rows, never two blocked lanes twice in a row; home gallery shows childhood, Paris and Berlin), redeployed; release tag tsis-01-release |
+| CP5 Launch | 2026-12-08 | 6957110 | — | Deployed to https://nurassyl-galym.infinityfreeapp.com (InfinityFree, HTTPS, headers working); deployed tests T-22–T-26; launch and language screenshots; §9 launch record, §9.3 known fails, reflection; then the user test (§7.4) and its fixes in f50d681 .. 9d11445, cache fixes 94187ce .. 03ca1eb (NG logo, Info/Contacts, Latin VDU/KBTU, better kk/ru, always-moving ticker, favicon), redeployed; then the owner's second round in 30f4cb2 .. 37896dc (gallery as its own page with my photos in time order, 20 after the last batch, Mail app + Gmail links instead of a mailto that did nothing on Windows, "Диспетчер" / "Перспективный инженер" in ru/kk, Astana captions, the Truck Run game on game.html with T-27, then made easier after my own play test: smaller cars and truck, about a second between rows, never two blocked lanes twice in a row; home gallery shows childhood, Paris and Berlin; on 12 Dec the contact form sends through FormSubmit and the diagrams got rendered SVG and Mermaid copies), redeployed; release tag tsis-01-release |
 
 ---
 
@@ -189,9 +189,12 @@ language version exists (`n/a` for an image without text).
 
 <!-- The method, and why it exposes no unnecessary personal data. Write below this line -->
 
-A public e-mail link and a contact form that opens the visitor's own mail app with the message
-prefilled (`mailto:`), plus a link to my GitHub profile. There is no server-side script, so the site
-stores nothing about the visitor and has no database to leak. My phone number and address are not
+A public e-mail link and a contact form, plus a link to my GitHub profile. At launch the form opened
+the visitor's own mail app (`mailto:`). On 12 Dec, at my request, it started sending the message
+straight to my e-mail through FormSubmit (formsubmit.co: free, no account, no API key, the address
+in the request is the public one anyway); the mail app and Gmail links stay as the fallback. There is
+still no server-side script of my own, so the site stores nothing about the visitor and has no
+database to leak; the privacy page names FormSubmit as the service that carries the message. My phone number and address are not
 needed for any of this. The e-mail is one I control and can replace if it attracts spam.
 
 ---
@@ -223,8 +226,12 @@ every page: ?lang=kk | ?lang=ru | ?lang=en  (the same page in another language)
 
 | Diagram | Kind | File in `design/` |
 | --- | --- | --- |
-| Behaviour | sequence | `design/language-switch-sequence.puml` |
-| Structure | component | `design/components.puml` |
+| Behaviour | sequence | `design/language-switch-sequence.puml`; rendered: `language-switch-sequence.svg` and Mermaid in `design/README.md` |
+| Behaviour | sequence | `design/contact-form-sequence.mmd`; rendered: `contact-form-sequence.svg` and Mermaid in `design/README.md` (added with FormSubmit) |
+| Structure | component | `design/components.puml`; rendered: `components.svg` and Mermaid in `design/README.md` |
+
+GitHub does not draw PlantUML, so every diagram also has a Mermaid copy in `design/README.md` (GitHub
+draws it on the page) and an SVG made with Mermaid CLI.
 
 ### 4.3 Architecture
 
@@ -233,7 +240,7 @@ every page: ?lang=kk | ?lang=ru | ?lang=en  (the same page in another language)
 | Page or component structure | Five static HTML pages (`index.html`, `gallery.html`, `game.html`, `privacy.html`, `404.html`) that share one stylesheet `assets/css/style.css`, one translation engine `assets/js/i18n.js`, the page behaviour `assets/js/main.js` (contact form, gallery) and the gallery data `assets/js/gallery.js` (file, size, alt and caption per language) and the game `assets/js/game.js` (canvas, keys, buttons and taps) |
 | Navigation | A top bar with anchor links to the four sections of the home page, a skip link, a footer link to the privacy page; inner pages link back to the home sections (`index.html#projects`) |
 | Language switching | Every text element carries `data-i18n="key"`; `lang/kk.js`, `lang/ru.js`, `lang/en.js` hold one object each with the same keys. `i18n.js` picks the language (`?lang=` → saved choice → browser language → English), fills the texts, sets `<html lang>`, the title and the meta description, and rewrites the KK / RU / EN links to the same path and `#hash` with another `?lang=`, so the visitor stays on the same page and section |
-| Storage | No database and no server code. Only the chosen language code and the best game distance are kept in the visitor's own `localStorage`; the contact form sends nothing to a server, it opens the visitor's mail app (`mailto:`) |
+| Storage | No database and no server code. Only the chosen language code and the best game distance are kept in the visitor's own `localStorage`; the contact form stores nothing: it hands the message to FormSubmit, which e-mails it to me, and falls back to the visitor's mail app or Gmail (`mailto:`) |
 
 ### 4.4 Design decisions
 
@@ -242,7 +249,7 @@ At least two.
 | # | Decision | Alternative considered | Trade-off |
 | --- | --- | --- | --- |
 | 1 | One HTML file per page with all texts in `lang/*.js` objects, filled in by JavaScript | Three copies of every page (`/kk/`, `/ru/`, `/en/`) | One place to change each text and identical structure in all languages; but without JavaScript the visitor sees only the English fallback text written in the HTML, and search engines index English first |
-| 2 | Contact form that opens the visitor's mail app (`mailto:`) | A PHP form that sends mail from the server | No server code, no spam relay, no stored messages and nothing to secure; but the visitor needs a configured mail app, and InfinityFree's free plan blocks PHP `mail()` anyway |
+| 2 | Contact form that opens the visitor's mail app (`mailto:`) | A PHP form that sends mail from the server | No server code, no spam relay, no stored messages and nothing to secure; but the visitor needs a configured mail app, and InfinityFree's free plan blocks PHP `mail()` anyway. Revised on 12 Dec: the form now sends through FormSubmit (`fetch` POST, `connect-src` allows only formsubmit.co, a hidden honeypot field against bots), `mailto:`/Gmail kept as the fallback |
 | 3 | Static HTML/CSS/JS with no framework and no build step | React + Vite, or Bootstrap | Tiny, fast, every line explainable at the defence and uploadable as is to InfinityFree; but repeated header/footer markup in three pages and no component reuse |
 | 4 | Fonts with every Kazakh letter: body text in IBM Plex Mono instead of the JetBrains Mono of the design canvas; headings in Rubik Mono One, but on Kazakh pages in Rubik Black (900). Loaded from Google Fonts | Keep JetBrains Mono and Rubik Mono One everywhere, or self-host the files | Checked the font files: JetBrains Mono lacks ә ғ қ ң ұ һ and Rubik Mono One lacks ә ғ қ ң ө ұ ү һ, so Kazakh words would mix two fonts. Plex Mono and Rubik have them all; the price is a slightly different look on Kazakh headings, and the visitor's browser contacts Google (stated on the privacy page) |
 
@@ -378,7 +385,7 @@ T-12 failed (see §8.3 and ai-evidence Exchanges 4–5). The table shows the run
 | T-08 | navigation | Read the 6 project cards in kk/ru/en | 6 cards, 4 filled parts each | 6 × 4 filled in all languages | PASS | local, Chromium 158 |
 | T-09 | forms | Kazakh page, submit the empty form | Kazakh error, focus on Name, no mail app | "Атыңызды жазыңыз.", focus #name | PASS | local, Chromium 158 |
 | T-10 | forms | Russian page: e-mail "not-an-email", message of 1001 characters | Two Russian errors | "Введите корректный e-mail…" / "Сообщение слишком длинное…" | PASS | local, Chromium 158 |
-| T-11 | forms | Valid name, e-mail, message; submit | A "Mail app" (mailto:) and a "Gmail" link with my address, subject and body appear; confirmation | mailto:nurassylg123@gmail.com?subject=…&body=Hello%2C…; Gmail compose link; "Your message is ready…" (first output: FAIL, URL not observable; after launch my own test showed the mail app did not open on Windows without a default mail app → the two links) | PASS | local, Chromium 158 |
+| T-11 | forms | Valid name, e-mail, message; submit (FormSubmit answered by a test route: first success, then an error) | Success: name, e-mail, message sent, "Message sent", form cleared. Error: "Mail app" (mailto:) and "Gmail" links with my address, subject and body | sent {name, email, message}; "Message sent. I will reply…"; form empty; then mailto:nurassylg123@gmail.com?subject=…&body=Hello%2C… and the Gmail link (first output: FAIL, URL not observable; after launch: the mail app did not open on Windows → the two links; on 12 Dec: direct sending; this test also found that `.send-choice { display: flex }` beat the `hidden` attribute, so the links had been visible all the time → `.send-choice[hidden]` rule) | PASS | local, Chromium 158 |
 | T-12 | accessibility | axe-core 4.14.1 on 3 pages × 3 languages | 0 serious/critical | 0 violations of any level (first output: 9 × serious label-content-name-mismatch) | PASS | local, Chromium 158 |
 | T-13 | accessibility | Keyboard only: Tab from the top to the submit button | Skip link first, visible focus | skip link first; 13 stops with outline; submit reached | PASS | local, Chromium 158 |
 | T-14 | links | Request every internal href/src of index and privacy | 200; externals only GitHub, mailto, Google Fonts | 15 internal URLs → 200 | PASS | local, Chromium 158 |
@@ -387,7 +394,7 @@ T-12 failed (see §8.3 and ai-evidence Exchanges 4–5). The table shows the run
 | T-17 | browser compatibility | JavaScript disabled, open index | English fallback, form hidden, links usable | "Projects & Awards", lang="en", form hidden | PASS | local, Chromium 158, JS off |
 | T-18 | accessibility | privacy.html (ru) with prefers-reduced-motion on | Ticker keeps moving slowly (90 s), is aria-hidden, has no button (owner's choice after the user test) | animation "ticker" 90s; aria-hidden; no button | PASS | local, Chromium 158 |
 | T-19 | navigation | Footer Privacy link from index in kk/ru/en | privacy.html in the same language | three headings in kk, ru, en | PASS | local, Chromium 158 |
-| T-20 | forms | Kazakh text in the form; then 404 → home link | Kazakh survives encoding; home in kk | subject and body intact; home in "kk" | PASS | local, Chromium 158 |
+| T-20 | forms | Kazakh text in the form with no connection to FormSubmit; then 404 → home link | Fallback links appear; Kazakh survives encoding; home in kk | subject and body intact; home in "kk" | PASS | local, Chromium 158 |
 | T-21 | browser compatibility | iPhone 13 and Pixel 7 profiles: layout + switch | Fits; switch works | both OK (engine is Chromium only) | PASS | local, Chromium 158 |
 | T-27 | game | game.html (ru): Start, ← and → , let a car hit the truck, reload | Start screen closes; crash shows the distance; best distance kept after reload; no page errors | "Авария! Ты проехал 0.2 км.", best 0.2 km after reload, 0 page errors | PASS | local, Chromium 158 |
 | T-22 | deployed-site | Open http://nurassyl-galym.infinityfreeapp.com/privacy.html | Ends on HTTPS, same page | https: /privacy.html | PASS | public URL, Chrome on Windows (my laptop) |
@@ -443,7 +450,7 @@ With at least one other person. Their role, not their name.
 | Area | Status | Evidence |
 | --- | --- | --- |
 | HTTPS | done | `.htaccess`: redirect HTTP → HTTPS (checks `HTTPS` and `X-Forwarded-Proto`), HSTS header; on the public URL http:// ends on https:// and the headers are present (T-22, T-24) |
-| Input validation | done | `main.js` `validate()`: name 1–80 chars, e-mail pattern, message 10–1000 chars, errors per field in the visitor's language (T-09, T-10, T-20); the values are only URL-encoded into a `mailto:`, never inserted as HTML |
+| Input validation | done | `main.js` `validate()`: name 1–80 chars, e-mail pattern, message 10–1000 chars, errors per field in the visitor's language (T-09, T-10, T-20); the values are sent as JSON to FormSubmit or URL-encoded into the fallback `mailto:`, never inserted as HTML |
 | Secret handling | no secrets exist | no server code, no keys, no `.env`; checker W2 passes; hosting and GitHub passwords are only in my password manager |
 | Authentication (`none`, or the threat model) | none | the site is public and read-only, nothing private is behind it; no login means nothing to attack there |
 | Graceful failure | done | broken photo → labelled frame (T-16); unknown URL → 404 page (T-15); JavaScript off → English text, form hidden, mail/GitHub links still work (T-17); localStorage blocked → language still works, just not remembered (`try/catch` in `i18n.js`) |
@@ -513,10 +520,10 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | | |
 | --- | --- |
 | Public URL (https://…) | https://nurassyl-galym.infinityfreeapp.com |
-| Final commit | 9b89f95 (the site files in `htdocs/` are exactly `tsis-01/site/` of this commit, without `tools/`, `README.md`, `AGENTS.md`) |
+| Final commit | 37896dc (the site files in `htdocs/` are exactly `tsis-01/site/` of this commit, without `tools/`, `README.md`, `AGENTS.md`) |
 | Release tag | tsis-01-release |
 | Launch date | 2026-12-08 |
-| Hosting limitations | InfinityFree free plan: a JavaScript anti-bot check on the first visit (adds `?i=1` to the address), so command-line tools like curl get no page; no server e-mail (the form uses `mailto:`); new subdomains can take up to 72 h to resolve everywhere; the host sends `max-age` of 30 days for every file, so CSS/JS/icons carry `?v=2` and `.htaccess` adds `no-cache` for pages (found after the first redeploy, when a cached `en.js` showed the raw key `nav.info`) |
+| Hosting limitations | InfinityFree free plan: a JavaScript anti-bot check on the first visit (adds `?i=1` to the address), so command-line tools like curl get no page; no server e-mail (the form sends through FormSubmit, with `mailto:` as the fallback); new subdomains can take up to 72 h to resolve everywhere; the host sends `max-age` of 30 days for every file, so CSS/JS/icons carry `?v=2` and `.htaccess` adds `no-cache` for pages (found after the first redeploy, when a cached `en.js` showed the raw key `nav.info`) |
 | Known limitations | Photo captions have no years; one photo with a friend waits for his permission; the ticker always moves (no pause control: a WCAG 2.2.2 risk I accepted for the design); automated tests ran in Chromium only; fonts come from Google |
 
 ### 9.2 Checks on the deployed site
@@ -528,7 +535,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | Every language | PASS | kk, ru, en on the public URL: `<html lang>`, titles and texts switch, the switch keeps the page and #hash (T-25); screenshots `evidence/lang-kk.jpg`, `lang-ru.jpg`, `lang-en.jpg` |
 | Every navigation path | PASS | 4 menu anchors scroll to their sections, privacy link, 404 → home, http → https (T-22, T-26) |
 | Every asset (images, fonts, styles) | PASS | 4 pages, CSS, 4 JS files, 3 language files, 2 icons and 14 gallery photos → 200; Google Fonts load (Kazakh letters checked) (T-23, T-25) |
-| Every form | PASS | the contact form shows the Kazakh error on empty submit on the public URL; the mailto step was tested locally (T-11, T-20) because opening a mail app cannot be checked in the browser tools |
+| Every form | PASS | the contact form shows the Kazakh error on empty submit on the public URL; sending and the fallback links were tested locally with a test route (T-11, T-20); the first real message on the public URL triggers FormSubmit's one-time activation e-mail, which I confirm in my inbox |
 | Mobile layout | PASS | 375×812 on the public URL: no sideways scroll, menu wraps to two rows (T-26); `evidence/launch-mobile.jpg` |
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
