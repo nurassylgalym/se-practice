@@ -1,0 +1,59 @@
+@startuml components
+' Structure: static site, no build step, no server code (FR-01..FR-10, NFR-07)
+title Component diagram of the personal website (static, InfinityFree)
+
+package "InfinityFree (Apache, HTTPS)" {
+  [.htaccess] as HT
+  package "pages" {
+    [index.html] as IDX
+    [gallery.html] as GALP
+    [game.html] as GAMEP
+    [privacy.html] as PRV
+    [404.html] as NF
+  }
+  package "assets" {
+    [css/style.css] as CSS
+    [js/i18n.js] as I18N
+    [js/main.js] as MAIN
+    [js/gallery.js] as GAL
+    [js/game.js] as GAME
+    [img/gallery/*.jpg] as IMG
+  }
+  package "lang" {
+    [kk.js] as KK
+    [ru.js] as RU
+    [en.js] as EN
+  }
+}
+cloud "Google Fonts" as GF
+cloud "FormSubmit (formsubmit.co)" as FS
+[My Gmail inbox] as INBOX
+[Visitor's mail app] as MAIL
+[Visitor's localStorage] as LS
+
+HT ..> NF : ErrorDocument 404
+HT ..> IDX : force HTTPS,\nsecurity headers
+IDX --> CSS
+PRV --> CSS
+NF --> CSS
+IDX --> I18N
+GALP --> CSS
+GALP --> I18N
+GALP --> MAIN : gallery grid
+GAMEP --> CSS
+GAMEP --> I18N
+GAMEP --> GAME : canvas, keys, taps
+GAME ..> LS : best distance
+PRV --> I18N
+NF --> I18N
+I18N --> KK
+I18N --> RU
+I18N --> EN
+IDX --> MAIN : contact form, ticker
+MAIN --> GAL : gallery data
+GAL --> IMG
+MAIN ..> FS : fetch POST (name, e-mail, message)
+FS ..> INBOX : e-mail
+MAIN ..> MAIL : if sending fails: mailto: or Gmail link
+CSS ..> GF : Rubik Mono One, Rubik,\nIBM Plex Mono (OFL)
+@enduml

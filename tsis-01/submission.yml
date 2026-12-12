@@ -1,0 +1,69 @@
+# tsis-01/submission.yml — your declaration for the TSIS (the brief's 04_Demo.txt, as facts).
+#
+# Facts only. Every explanation goes in report.md; nothing here repeats prose.
+# NO CREDENTIALS of any kind: no passwords, no test accounts. A login is shown at the defence.
+# Fill every value. Check it before you push:
+#
+#     python tests/validate_submission.py
+#
+# The validator checks shape, never quality. A green run is the floor, not the grade.
+# If you cannot run Python, fill the file by hand against the comments — a malformed
+# file costs you nothing if the content is there.
+
+schema: 1
+assignment: "tsis-01"           # do not edit
+
+student:
+  name: "Galym Nurassyl"        # as in the university register
+  student_id: "26B030025"       # here only: never on the website
+  group: "CSCI2208"
+  github: "nurassylgalym"
+
+assistant:
+  tool: "Claude desktop app, Cowork mode"
+  model: "claude-opus-5-5"
+
+site:                           # exactly as in report.md section 9.1
+  url: "https://nurassyl-galym.infinityfreeapp.com"
+  final_commit: "37896dc"
+  release_tag: "tsis-01-release"
+  launch_date: "2026-12-08"
+  languages: [kk, ru, en]
+  authentication: none
+
+counts:                         # the checker prints these under --json "measured"
+  functional_requirements: 10
+  nonfunctional_requirements: 7
+  user_stories: 8
+  acceptance_criteria: 9
+  tests: 27
+  tests_passed: 27
+  exchanges: 6
+
+checker:                        # from your LAST run of python tests/check_tsis.py
+  pass: 25
+  fail: 1
+  error: 0
+  commit: "37896dc"             # the commit you ran it at: git rev-parse --short HEAD
+                                # (normally the commit just before you commit this file — that is fine)
+  known_fails: [L1]
+
+review_findings:
+  # Three or more. One line each, and each one names what it is about: a requirement (FR-01,
+  # NFR-01), a story (US-01), a criterion (AC-01), a test (T-01), or a file.
+  # Worthless:        "The agent found some accessibility problems"
+  # Worth everything: "NFR-03: site/index.html had 4 images without alt; axe flagged them, fixed in a1b2c3d - accepted"
+  - "NFR-04 / FR-05: site/index.html form had no action, so with JavaScript off it sent name, e-mail and message in the URL (reproduced); form now hidden until main.js runs, T-17 - accepted"
+  - "NFR-02 / T-12: site/index.html logo aria-label did not contain the visible text NG (axe label-content-name-mismatch, 9 serious); label now starts with NG - corrected (the agent's claim that the rule is experimental was wrong)"
+  - "NFR-02: site/assets/css/style.css ticker moves forever (WCAG 2.2.2); a Pause/Play button was added, then removed after the user test (owner decision, slow 90 s ticker), T-18 - rejected"
+  - "NFR-05: site/.htaccess lacked HSTS, Permissions-Policy and form-action none; added, verified on the public URL in T-24 - accepted"
+  - "NFR-04: index.html Google Fonts send visitor IPs to Google; self-hosting rejected, disclosed on privacy.html - rejected"
+
+honesty:
+  free_plans_only: no            # paid Claude plan held before the course; no host or domain bought
+  content_truthful: yes
+  no_private_data_published: yes
+  permissions_obtained: yes
+  translations_reviewed: yes
+  runs_unedited: yes
+  ai_usage_disclosed: yes
